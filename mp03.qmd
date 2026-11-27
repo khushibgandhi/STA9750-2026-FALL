@@ -1,7 +1,714 @@
+---
+title: "Where my people at?"
+subtitle: "Mini-Project 03"
+author: Khushi Gandhi
+format:
+  html:
+    toc: true
+    toc-location: left
+    toc-title: "On this page"
+    toc-depth: 4
+    code-fold: TRUE
+---
 
-  ---
-  title: "Mini-Project Placeholder"
-  ---
+## Overview
+
+
+
+## Data Acquisition
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(tidycensus)
+library(stringr)
+library(httr2)
+library(rvest)
+library(skimr)
+library(scales)
+library(gt)
+library(units)
+```
+
+
+
+### American Community Survey
+The [American Community Survey](https://en.wikipedia.org/wiki/American_Community_Survey) is an annual effort by the United States Census Bureau to capture demographic data for residents across the United States. It captures data on educational background, income, US citizenship status, immigration status, ancestry, and other categories. About 3.5 million of surveys are administered yearly, with a couple of hundred thousand being sent to households every month. 
+
+#### Core Based Statistical Area
+A [Core Based Statistical Area (CBSA)](https://en.wikipedia.org/wiki/Core-based_statistical_area), as defined by the Office of Management and Budget, is a geographic area. The CBSA data contains information on population density of various subgroups in different geographic regions.\
+\
+In general, these areas are categorized as either metropolitan and micropolitan. Micropolitan areas are those with at least 10,000 people but less than 50,000. The rest are considered metropolitan. This distinction will be important to consider in further analysis of demographic distributions in various geographic areas.\
+\
+The code below acquires the CBSA data and saves it to a local file if it already does not exist. The variables of interest are `B01003_001`, the total population across the United States `B02015_021` the Indian population. Though the `B02018` table was recommended for various Asian subgroup populations, `B02015` was used since the subgroups are designed to be mutually exclusive. The final acquired dataset is stored as `CBSA` and contains the following variables.\
+
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+
+
+load_cbsa <- function(){
+  library(tidycensus)
+  library(httr2)
+  library(tidyverse)
+  library(tigris)
+  library(sf)
+  options(tigris_use_cache = TRUE)
   
-  This is a placeholder for STA9750 Mini-Project 3. Check back soon for more!
+  # Create 'data/mp03' directory if not already present
+  DATA_DIR <- fs::path("data", "mp03")
+  fs::dir_create(DATA_DIR, recurse = TRUE)
+  CBSA_FILE <- fs::path(DATA_DIR, "acs_cbsa.shp")
   
+  if (!fs::file_exists(CBSA_FILE)) {
+    cbsa_raw <- get_acs(
+      geography = "cbsa",
+      variables = c(total_pop = "B01003_001", indian_pop = "B02015_021"),
+      year = 2024,
+      output = "wide",
+      survey = "acs5",
+      cb = TRUE,
+      geometry = TRUE
+    )
+    sf::write_sf(cbsa_raw, CBSA_FILE)
+  }
+  
+  sf::read_sf(CBSA_FILE)
+}
+
+CBSA <- load_cbsa()
+```
+
+
+#### Census Tract Data
+A [census tract](https://en.wikipedia.org/wiki/Census_tract) is a small geographic region spanning for example, a couple of blocks. Many tracts can be contains a larger core based statistical area. The code below acquires the tract level data for total and Indian populations in each New York City borough and stores it in a `TRACT`.
+
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+
+
+load_tract <- function(){
+  library(tidycensus)
+  library(httr2)
+  library(tidyverse)
+  library(tigris)
+  library(sf)
+  options(tigris_use_cache = TRUE)
+  
+  # Create 'data/mp03' directory if not already present
+  DATA_DIR <- fs::path("data", "mp03")
+  fs::dir_create(DATA_DIR, recurse = TRUE)
+  TRACT_FILE <- fs::path(DATA_DIR, "acs_tract.shp")
+  
+  if (!fs::file_exists(TRACT_FILE)) {
+    tract_raw <- get_acs(
+      geography = "tract",
+      variables = c(total_pop = "B01003_001", indian_pop = "B02015_021"),
+      state = "NY",
+      county = c("Kings", "Queens", "New York", "Bronx", "Richmond"),
+      year = 2024,
+      output = "wide",
+      survey = "acs5",
+      cb = TRUE,
+      geometry = TRUE
+    )
+    sf::write_sf(tract_raw, TRACT_FILE)
+  }
+  
+  sf::read_sf(TRACT_FILE)
+}
+
+TRACT <- load_tract()
+```
+
+
+### NYC Department of City Planning
+The [New York City Department of City Planning (DCP)](https://www.nyc.gov/content/planning/pages/) is responsible for creating a city environment that promotes sustainability, reliable infrastructure, and economic opportunity. This analysis is will use two sources from this agency both of which are described in more detail below.
+
+#### Neighborhood Tabulation Areas (NTAs)
+The [NYC neighborhood tabulation areas](https://www.nyc.gov/content/planning/pages/resources/datasets/neighborhood-tabulation) are small geographic areas similar to city level tracts created for census reporting. The code below acquires and saves the `NYC_NTA` data set, which contains information on a specific region’s borough, code name, general name, and its spatial geometry.
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+
+load_nyc_nta <- function(){
+  library(httr2)
+  library(sf)
+  options(tigris_use_cache = TRUE)
+  
+  # Create 'data/mp03' directory if not already present
+  DATA_DIR <- fs::path("data", "mp03")
+  fs::dir_create(DATA_DIR, recurse = TRUE)
+  ZIP_FILE <- fs::path(DATA_DIR, "nyc_nta.zip")
+  UNZIP_DIR <- fs::path(DATA_DIR, "nyc_nta")
+  
+  if (!fs::file_exists(ZIP_FILE)) {
+    download.file(
+      url = "https://s-media.nyc.gov/agencies/dcp/assets/files/zip/data-tools/bytes/neighborhood-tabulation-areas/nynta2020_26d.zip",
+      destfile = ZIP_FILE,
+      mode = "wb"
+    )
+  }
+  
+  if (!fs::file_exists(UNZIP_DIR)) {
+    unzip(zipfile = ZIP_FILE, exdir = UNZIP_DIR)
+  }
+
+  shp_nta <- fs::dir_ls(UNZIP_DIR, recurse = TRUE, glob = "*.shp")
+  nta <- sf::st_read(shp_nta, quiet = TRUE)
+  
+  nta[, c("BoroName", "NTA2020", "NTAName")]
+}
+
+NYC_NTA <- load_nyc_nta()
+```
+
+To connect `TRACT` to the `NYC_NTA` the tract data must be aggregated to the NTA level. The code below standardizes the coordinate system used across both datasets, computes summaries for total and Indian population aggregated by nyc neighborhood and attaches spatial geometry.
+
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+
+tract_nta <- TRACT |>
+  st_transform(st_crs(NYC_NTA)) |>
+  st_join(NYC_NTA, join = st_intersects, largest = TRUE)
+
+
+summary_nta <- tract_nta |>
+  st_drop_geometry() |>
+  group_by(NTA2020) |>
+  summarise(
+    total_est_pop = sum(ttl_ppE, na.rm = TRUE),
+    indian_est_pop = sum(indn_pE, na.rm = TRUE)
+  )
+
+pop_nyc_nta <- left_join(NYC_NTA, summary_nta, by = "NTA2020")
+```
+
+
+#### Primary Land Use Tax Lot Output (PLUTO)
+The [Primary Land Use Tax Lot Output](https://data.cityofnewyork.us/City-Government/Primary-Land-Use-Tax-Lot-Output-PLUTO-/64uk-42ks/about_data) or PLUTO which contains information on how land is used. The code below acquires this data and stores it in `NYC_PLUTO`. Information on the number of floors in a building, residential area and number of units will be useful in visualizing population density.
+
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+
+
+load_nyc_pluto <- function(){
+  library(httr2)
+  library(dplyr)
+  library(readr)
+  
+  if(!file.exists("data/mp03/nyc_pluto.csv")){
+    dir.create("data/mp03", showWarnings=FALSE, recursive=TRUE)
+    
+    ENDPOINT <- "https://data.cityofnewyork.us/resource/64uk-42ks.csv"
+    
+    BATCH_SIZE <- 90000
+    OFFSET     <- 0
+    END_OF_EXPORT <- FALSE
+    ALL_DATA <- list()
+    
+    while(!END_OF_EXPORT){
+        cat("Requesting items", OFFSET, "to", BATCH_SIZE + OFFSET, "\n")
+        
+        req <- request(ENDPOINT) |>
+                  req_url_query(`$limit`  = BATCH_SIZE, 
+                                `$offset` = OFFSET)
+        
+        resp <- req_perform(req)
+        
+        batch_data <- read_csv(
+          resp_body_string(resp),
+          col_types = cols(.default = col_character()),
+          show_col_types = FALSE
+        )
+        
+        ALL_DATA <- c(ALL_DATA, list(batch_data))
+        
+        if(NROW(batch_data) != BATCH_SIZE){
+            END_OF_EXPORT <- TRUE
+            
+            cat("End of Data Export Reached\n")
+        } else {
+            OFFSET <- OFFSET + BATCH_SIZE
+        }
+    }
+    
+    ALL_DATA <- bind_rows(ALL_DATA)
+    
+    cat("Data export complete:", NROW(ALL_DATA), "rows and", NCOL(ALL_DATA), "columns.")
+    
+    write_csv(ALL_DATA, "data/mp03/nyc_pluto.csv")
+  }
+  
+  read_csv("data/mp03/nyc_pluto.csv", show_col_types = FALSE)
+    
+}
+
+NYC_PLUTO <- load_nyc_pluto()
+
+```
+
+
+## Data Integration and Initial Exploration
+#### Most Office Floor Area
+**Which NYC census tract has the most office floor area in NYC?**
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+
+office_area <- NYC_PLUTO |>
+  # Filter out any entries with no recorded Census tract
+  filter(!is.na(bct2020)) |>
+  # Group entries across Census tracts
+  group_by(bct2020) |>
+  # Sum office areas across grouped Census tracts
+  summarise(area = sum(officearea, na.rm = TRUE), .groups = "drop") |>
+  # Extract the entry with the highest office area and pull that Census tract ID
+  slice_max(area, n = 1) |> pull(bct2020)
+
+```
+
+The NYC census tract with the most office floor area in NYC is **`r as.character(office_area)`** which is **`r TRACT |> st_drop_geometry() |> filter(str_ends(GEOID, substr("1000900", 1, 7))) |> select(GEOID, NAME) |> pull(NAME)`**.
+
+#### Most Residential Units
+**Which NYC NTA has the most residential units?**
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+
+nta_pluto <- NYC_PLUTO |>
+  # Filter out any entries with no recorded geographic coordinates
+  filter(!is.na(longitude), !is.na(latitude)) |>
+  # Select columns of interest
+  select(unitsres, numfloors, comarea, bldgarea, landuse, longitude, latitude) |>
+  # Convert coordinates to values in the standara GPS system
+  st_as_sf(coords = c("longitude", "latitude"), crs = 4326) |>
+  st_transform(st_crs(NYC_NTA)) |>
+  # Join PLUTO and NTA data (with three columns of interest)
+  st_join(NYC_NTA |> select(NTA2020, NTAName, BoroName), join = st_within) |>
+  st_drop_geometry()
+
+units <- nta_pluto |>
+  # Filter out any entries with no recorded neighborhood ID
+  filter(!is.na(NTA2020)) |>
+  # Group by neighborhood name and its borough
+  group_by(NTA2020, NTAName, BoroName) |>
+  # Sum residential units across these groups
+  summarise(tot_units = sum(unitsres, na.rm = TRUE), .groups = "drop") |>
+  # Extract entry with the more residential units
+  slice_max(tot_units, n = 1) |> 
+  pull(NTAName)
+
+```
+The NYC NTA with the most residential units is **`r units`** located in Manhattan with 60,305 residential units. This makes sense as Roosevelt Island alone is primarily a residential area. The Upper East Side - Lenox Hill is the area right across the island accessible by the Ed Koch Queensboro Bridge. That area of Manhattan boasts number sky-high residential towers with hundreds of units available a building.
+
+
+#### Highest Population Density
+**Which NYC census tract has the highest population density, measured as population per square foot of residential space? Do your answers change if you measure by population per residential unit?**
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+
+# Match bct2020 values as reported by NYC to federal Census GEOID
+# '36'  represents New York code (fully county conversions are listed below)
+# 1 = 36061 (Manhattan)
+# 2 = 36005 (Bronx) 
+# 3 = 36047 (Brooklyn) 
+# 4 = 36081 (Queens) 
+# 5 = 36085 (Staten Island)
+
+boro <- c("1" = "36061", "2" = "36005", "3" = "36047", "4" = "36081", "5" = "36085")
+
+pluto <- NYC_PLUTO |>
+  # Convert PLUTO bct2020 values to corresponding GEOID
+  mutate(bct2020 = as.character(bct2020), GEOID = paste0(boro[substr(bct2020, 1, 1)], substr(bct2020, 2, 7)))
+
+
+pop_density <- pluto |>
+  # Filter out entries with no recorded GEOID
+  filter(!is.na(GEOID)) |>
+  group_by(GEOID) |>
+  # Sum residential area and residential units across grouped GEOIDs
+  summarise(
+    tot_resarea = sum(resarea, na.rm = TRUE),
+    tot_units   = sum(unitsres, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  # Join TRACT data with filtered pluto data on GEOID
+  inner_join(TRACT |> st_drop_geometry(), by = "GEOID") |>
+  # Keep entries with residential area, units and population greater than 0
+  filter(tot_resarea > 0, tot_units > 0, ttl_ppE > 0) |>
+  # Add calculated population per sq foot and unit as new column
+  mutate(pop_per_sqft = ttl_ppE/tot_resarea, pop_per_unit = ttl_ppE/tot_units)
+
+pop_density |> 
+  slice_max(pop_per_sqft, n = 5) |>
+  select(c("NAME", "tot_resarea", "ttl_ppE", "pop_per_sqft")) |> 
+  gt() |>
+    cols_label(NAME = md("**Name**"), 
+               tot_resarea = md("**Total Residential Area**"), 
+               ttl_ppE = md("**Total Population**"),
+               pop_per_sqft = md("**Population per Square Foot**")) |> 
+  fmt_number(columns = c(tot_resarea, ttl_ppE), decimals = 0) |>
+  fmt_number(columns = pop_per_sqft, decimals = 3) |>
+  tab_header(title="NYC Tract with the Highest Population", subtitle="by Residential Space in New York City") |>
+  tab_source_note(source_note = "Source: American Community Survey (2024) & NYC Department of City Planning")
+```
+The NYC Census tract with the highest population density measured by population per square foot of residential area is Census Tract 18.01; Kings County; New York. This area is **Sunset Park, Brooklyn** with a population per square foot of 0.237. Upon further research, it was discovered this is home to the [Metropolitan Detention Center](https://www.bop.gov/locations/institutions/bro/) and administrative security center with about 1,300 inmates. Considering this, it is reasonable that this NYC tract had the highest population per square foot. It may be useful to consider whether the result is the same if population is measures per unit instead.
+
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+
+pop_density |>
+  slice_max(pop_per_unit, n = 5) |>
+  select(c("NAME", "tot_units", "ttl_ppE", "pop_per_unit")) |> 
+  gt() |>
+    cols_label(NAME = md("**Name**"), 
+               tot_units = md("**Total Units**"), 
+               ttl_ppE = md("**Total Population**"),
+               pop_per_unit = md("**Population per Unit**")) |> 
+  fmt_number(columns = c(tot_units, ttl_ppE, pop_per_unit), decimals = 0) |>
+  tab_header(title="NYC Tract with the Highest Population", subtitle="by Units in New York City") |>
+  tab_source_note(source_note = "Source: American Community Survey (2024) & NYC Department of City Planning")
+
+```
+The result is the same if population is measured per unit. This specific tract in Sunset Park has two units with about 800 individuals per unit.
+
+#### Indian Population of Metro Areas Outside of NYC
+**What 5 metro areas, other than NYC, have the largest share of population that identify with your ancestry of interest?**
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+
+
+CBSA |>
+  st_drop_geometry() |>
+  # Keep all metro areas except those in New York City
+  filter(str_detect(NAME, "Metro Area"),
+         !str_detect(NAME, "New York")) |>
+  # Add calculated share of Indian population as a new column
+  mutate(indian_share = indn_pE/ttl_ppE) |>
+  # Extract top 5 metro area with high Indian share
+  slice_max(indian_share, n=5) |> 
+  select(c("NAME", "indn_pE", "ttl_ppE", "indian_share")) |> 
+  gt() |>
+    cols_label(NAME = md("**Metro Area**"), 
+               indn_pE = md("**Indian Population**"), 
+               ttl_ppE = md("**Total Population**"),
+               indian_share = md("**Share of Total**")) |> 
+  fmt_number(columns = c(indn_pE, ttl_ppE), decimals = 0) |>
+  fmt_percent(columns = indian_share) |>
+  tab_header(title="Top Five Metro Areas with Indian Population", subtitle="Outside of the New York City Metro Area") |>
+  tab_source_note(source_note = "Source: American Community Survey (2024)")
+
+  
+```
+Outside of the New York metro area, the area with the highest Indian population is San Jose/Sunnyvale/Santa Clara in California. Other areas include Trenton/Princeton in New Jersey and cities in California, both for historical and modern reasons.\
+\
+The San Jose/Sunnyvale/Santa Clara and San Francisco area and popular for tech and engineering jobs in the Bay Area and Silicon Valley. The Trenton/Princeton area is popular because of academics (Rutgers University and Princeton) as well as quick access to the NYC metro area and other Northeastern states.\
+\
+Stockton/Lodi and Yuba City have a more historic reason for the large Indian population. According to [Hindus for Human Rights](https://www.hindusforhumanrights.org/en/blog/yuba-city-ca-the-birthplace-of-punjabi-mexican-culture), the first Indian communities in Yuba City formed in the early 1900s when Punjabi men immigrated for agricultural work. In Stockton, the United States’ first ever Sikh temple was opened in 1912 as reported by the [California State Library](https://celebratecalifornia.library.ca.gov/stockton-is-home-to-nations-first-gurdwara/).
+
+#### Distribution of Ancestries in San Francisco
+**At a not-too-granular level, describe the distribution of ancestries in a large non-NYC city of your choosing from the previous question.**
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+
+#  Convert subgroup ID into respective category names
+b02015_vars <- load_variables(2024, "acs5", cache = TRUE) |>
+  filter(str_starts(name, "B02015_"))
+
+
+# Pull information from table B02015
+sf_ancestry <- get_acs(
+  geography = "cbsa",
+  table = "B02015",
+  year = 2024,
+  survey = "acs5"
+) |>
+  # Filter out entries only in San Francisco
+  filter(str_detect(NAME, "San Francisco")) |>
+  # Add subgroup conversion to San Francisco ancestry table
+  left_join(b02015_vars, by = c("variable" = "name")) |>
+  # Remove total population counts and groups with 0 values
+  filter(variable != "B02015_001", estimate > 0) |>
+  mutate(
+    # Add cleaned Census subgroup labels
+    group = str_remove(label, "^.*!!")) |>
+  # Arrange in descending order and keep top 8 groups
+  # Remaining groups are complied into an "Other" category
+  arrange(desc(estimate)) |>
+  mutate(group_change = if_else(row_number() <= 8, group, "Other")) |>
+  group_by(group_change) |>
+  # Sum population across groups
+  summarise(est_pop = sum(estimate, na.rm = TRUE), .groups = "drop") |>
+  # Compute shares of full population and add new column
+  mutate(share = est_pop/sum(est_pop), group_change = reorder(group_change, est_pop))
+
+
+ggplot(sf_ancestry, aes(x = est_pop, y = group_change)) +
+  geom_col(fill = "#2b5c8f") +
+  geom_text(
+    # Add share percentages to data label
+    aes(label = paste0(comma(est_pop), " (", percent(share, accuracy = 0.1), ")")),
+    hjust = -0.1,
+    size = 3.2
+  ) +
+  scale_x_continuous(
+    labels = scales::comma,
+    expand = expansion(mult = c(0, 0.25))
+  ) +
+  labs(
+    title = "Asian Ancestry Distribution in San Francisco Metro Area",
+    subtitle = "Top 8 Asian groups vs. Other",
+    caption = "Source: Table B02015 of American Community Survey (2024)",
+    x = "Estimated Population",
+    y = NULL
+  ) +
+  theme_minimal() +
+  theme(plot.title.position = "plot",
+        plot.caption.position = "plot",
+        plot.caption = element_text(hjust =0))
+```
+The chart above describes the distribution of different Asian ancestries in the San Francisco metro area. The Chinese population holds the highest spot occupying 38.1% of the total Asian population.\
+\
+Following it is the Asian Indian population, which is about 250,000 residents at 19.2%. This is half the recorded population of Chinese residents. At third place is the Filipino population at a close tie with the Asian Indian population with a difference of about .2%. Other ancestries include Vietnamese, Korean, Japanese, and Taiwanese, but these ancestries each occupy less than 5% of the total Asian population in San Francisco.
+
+#### Indian Population Across the United States
+**As a percentage of all US residents who identify with your ancestry of interest, how many live in NY and how many live in other major metro areas?**
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+
+us_indn_pop <- get_acs(
+  geography = "us",
+  variables = "B02015_021",
+  year = 2024,
+  survey = "acs5"
+)
+
+# Drop geospatial data from CBSA
+no_geo <- CBSA |> st_drop_geometry()
+
+# Pull Indian population from New York metro area
+ny_pop <- no_geo|>
+  filter(str_detect(NAME, "New York")) |>
+  pull(indn_pE)
+
+# Sum Indian population from all metro areas except New York
+other_major_pop <- no_geo |>
+  filter(str_detect(NAME, "Metro Area"), !str_detect(NAME, "New York")) |>
+  summarise(total = sum(indn_pE, na.rm = TRUE)) |>
+  pull(total)
+
+# Create new data frame to store subsetted populations
+tibble(location = c(
+    "New York Metro Area",
+    "Other Major Metro Areas",
+    "Rest of U.S."),
+  indn_pop = c(ny_pop, other_major_pop, (us_indn_pop$estimate - ny_pop - other_major_pop))) |>
+  # Compute shares of total populations and as a new column
+  mutate(us_share = indn_pop/us_indn_pop$estimate) |>
+  gt() |>
+  cols_label(
+    location = md("**Location**"),
+    indn_pop = md("**Indian Population**"),
+    us_share = md("**Share of Total U.S. Indian Population**")
+  ) |>
+  fmt_number(columns = indn_pop, decimals = 0) |>
+  fmt_percent(columns = us_share, decimals = 1) |>
+  tab_header(
+    title = "Indian Population Across the United States",
+    subtitle = "New York vs. Metro Areas",
+  ) |>
+  tab_source_note(source_note = "Source: Table B02015 of American Community Survey (2024)")
+
+```
+
+
+#### Population vs. Housing
+**Do we observe a roughly linear relationship between population and housing (units or area) across NYC tracts or is the relationship more complex?**
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+
+pop_density <- pluto |>
+  # Filter out entries with no recorded GEOID
+  filter(!is.na(GEOID)) |>
+  group_by(GEOID) |>
+  # Sum residential area and residential units across grouped GEOIDs
+  summarise(
+    tot_resarea = sum(resarea, na.rm = TRUE),
+    tot_units   = sum(unitsres, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  # Join TRACT data with filtered pluto data on GEOID
+  inner_join(TRACT |> st_drop_geometry(), by = "GEOID") |>
+  # Keep entries with residential area, units and population greater than 0
+  filter(tot_resarea > 0, tot_units > 0, ttl_ppE > 0) |>
+  # Add calculated population per sq foot and unit as new column
+  mutate(pop_per_sqft = ttl_ppE/tot_resarea, pop_per_unit = ttl_ppE/tot_units)
+
+# Population and Housing Units
+ggplot(pop_density, aes(x = tot_units, y = ttl_ppE)) +
+  # Plot all point in pop_density
+  geom_point(alpha = 0.35, color = "#2b5c8f") +
+  # Fit a LOESS model to see true relation between units and population
+  geom_smooth(aes(color = "Linear Fit (LM)"), method = "lm", se = FALSE) +
+  geom_smooth(aes(color = "LOESS Curve"), method = "loess", se = FALSE) +
+  scale_color_manual(
+    name = "Trend Model",
+    values = c("Linear Fit (LM)" = "#d95f02", "LOESS Curve" = "#1b9e77")
+  ) +
+  scale_x_continuous(labels = comma) +
+  scale_y_continuous(labels = comma) +
+  labs(
+    title = "Population vs. Residential Housing Units Across NYC Tracts",
+    caption = "Source: American Community Survey (2024) & NYC Department of City Planning",
+    x = "Residential Housing Units",
+    y = "Total Population"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title.position = "plot",
+    plot.caption.position = "plot",
+    plot.caption = element_text(hjust = 0),
+    legend.position = "right"
+  )
+
+
+# Population and Housing Area
+ggplot(pop_density, aes(x = tot_resarea, y = ttl_ppE)) +
+  # Plot all point in pop_density
+  geom_point(alpha = 0.35, color = "#2b5c8f") +
+  # Fit a LOESS model to see true relation between units and population
+  geom_smooth(aes(color = "Linear Fit (LM)"), method = "lm", se = FALSE) +
+  geom_smooth(aes(color = "LOESS Curve"), method = "loess", se = FALSE) +
+  scale_color_manual(
+    name = "Trend Model",
+    values = c("Linear Fit (LM)" = "#d95f02", "LOESS Curve" = "#1b9e77")
+  ) +
+  scale_x_continuous(labels = comma) +
+  scale_y_continuous(labels = comma) +
+  labs(
+    title = "Population vs. Residential Housing Area Across NYC Tracts",
+    caption = "Source: American Community Survey (2024) & NYC Department of City Planning",
+    x = "Residential Housing Area",
+    y = "Total Population"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title.position = "plot",
+    plot.caption.position = "plot",
+    plot.caption = element_text(hjust = 0),
+    legend.position = "right"
+  )
+
+```
+
+
+#### NTA wiht highest building
+**What are the NTAs with highest buildings? (You can use PLUTO’s numfloors variable as a measure of height. You don’t need to get actual physical measurements.)**
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+
+nta_pluto |>
+  # filter out any empty records
+  filter(!is.na(NTA2020), numfloors < 110) |>
+  group_by(NTA2020, NTAName, BoroName) |>
+  # Find the building with the most floors in each group
+  summarise(
+    max_floors = max(numfloors, na.rm = TRUE), .groups = "drop") |>
+  # Extract the neighborhoods with the tallest buildings
+  slice_max(max_floors, n = 10) |>
+  gt() |>
+  cols_label(
+    NTAName = md("**Neighborhood (NTA)**"),
+    BoroName = md("**Borough**"),
+    max_floors = md("**Tallest Building (Floors)**"),
+  ) |>
+  cols_hide(NTA2020) |>
+  fmt_number(columns = max_floors, decimals = 0) |>
+  tab_header(
+    title = "Top 10 NYC Neighborhoods by Tallest Building Height",
+    subtitle = "Measured by Maximum Number of Floors"
+  ) |>
+  tab_source_note("Source: NYC Department of City Planning")
+
+
+```
+
+
+
+#### Visualizing Population Density
+**Visualize how population density varies across NYC?**
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+
+pop_nyc_nta |>
+  # Add column that converts area of polygons in square feet to square miles
+  mutate(
+    area_sq_mi = as.numeric(set_units(st_area(geometry), "mi^2")),
+    # Add column computing population density per square miles
+    pop_density_sqmi = total_est_pop/area_sq_mi
+  ) |>
+  filter(total_est_pop > 0) |>
+  # Create a choropleth map with fill based on population density per mile
+  ggplot(aes(fill = pop_density_sqmi)) +
+  geom_sf(color = "white", linewidth = 0.1) +
+  scale_fill_viridis_c(
+    option = "mako",
+    direction = -1,
+    labels = comma,
+    name = "Residents per Sqaure Mile"
+  ) +
+  labs(
+    title = "Population Density Across NYC Neighborhoods",
+    subtitle = "Estimated residents per square mile",
+    caption = "Source: American Community Survey (2024) & NYC Department of City Planning"
+  ) +
+  theme_void() +
+  theme(
+    plot.title.position = "plot",
+    plot.caption.position = "plot",
+    plot.title = element_text(face = "bold", size = 14),
+    plot.caption = element_text(hjust = 0),
+    legend.position = "right"
+  )
+
+
+```
+
+#### Primary Commercial
+**How many New Yorkers live in areas that could be described as ‘primarily commercial’? (This one is particularly open-ended.)**
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+
+```
+
