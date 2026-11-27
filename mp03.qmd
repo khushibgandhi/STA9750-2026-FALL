@@ -488,9 +488,9 @@ ggplot(sf_ancestry, aes(x = est_pop, y = group_change)) +
         plot.caption.position = "plot",
         plot.caption = element_text(hjust =0))
 ```
-The chart above describes the distribution of different Asian ancestries in the San Francisco metro area. The Chinese population holds the highest spot occupying 38.1% of the total Asian population.\
+The chart above describes the distribution of different Asian ancestries in the San Francisco metro area. The Chinese population holds the highest spot occupying 38.1\% of the total Asian population.\
 \
-Following it is the Asian Indian population, which is about 250,000 residents at 19.2%. This is half the recorded population of Chinese residents. At third place is the Filipino population at a close tie with the Asian Indian population with a difference of about .2%. Other ancestries include Vietnamese, Korean, Japanese, and Taiwanese, but these ancestries each occupy less than 5% of the total Asian population in San Francisco.
+Following it is the Asian Indian population, which is about 250,000 residents at 19.2\%. This is half the recorded population of Chinese residents. At third place is the Filipino population at a close tie with the Asian Indian population with a difference of about 0.2\%. Other ancestries include Vietnamese, Korean, Japanese, and Taiwanese, but these ancestries each occupy less than 5\% of the total Asian population in San Francisco.
 
 #### Indian Population Across the United States
 **As a percentage of all US residents who identify with your ancestry of interest, how many live in NY and how many live in other major metro areas?**
@@ -543,7 +543,7 @@ tibble(location = c(
   tab_source_note(source_note = "Source: Table B02015 of American Community Survey (2024)")
 
 ```
-
+The Asian Indian population in the New York metro area occupies 14.7\% of the total US Indian population. Other major metro areas (metropolitan being defined by the CBSA) occupy 84.1\% of the total US Indian population at about 4 million people. The rest of the United States has about 60,000 Indian residents at 1.2\% of the total Indian population in the US.
 
 #### Population vs. Housing
 **Do we observe a roughly linear relationship between population and housing (units or area) across NYC tracts or is the relationship more complex?**
@@ -562,7 +562,7 @@ pop_density <- pluto |>
     tot_units   = sum(unitsres, na.rm = TRUE),
     .groups = "drop"
   ) |>
-  # Join TRACT data with filtered pluto data on GEOID
+  # Join TRACT data with filtered PLUTO data on GEOID
   inner_join(TRACT |> st_drop_geometry(), by = "GEOID") |>
   # Keep entries with residential area, units and population greater than 0
   filter(tot_resarea > 0, tot_units > 0, ttl_ppE > 0) |>
@@ -574,11 +574,11 @@ ggplot(pop_density, aes(x = tot_units, y = ttl_ppE)) +
   # Plot all point in pop_density
   geom_point(alpha = 0.35, color = "#2b5c8f") +
   # Fit a LOESS model to see true relation between units and population
-  geom_smooth(aes(color = "Linear Fit (LM)"), method = "lm", se = FALSE) +
+  geom_smooth(aes(color = "Linear Fit"), method = "lm", se = FALSE) +
   geom_smooth(aes(color = "LOESS Curve"), method = "loess", se = FALSE) +
   scale_color_manual(
     name = "Trend Model",
-    values = c("Linear Fit (LM)" = "#d95f02", "LOESS Curve" = "#1b9e77")
+    values = c("Linear Fit" = "#d95f02", "LOESS Curve" = "#1b9e77")
   ) +
   scale_x_continuous(labels = comma) +
   scale_y_continuous(labels = comma) +
@@ -595,18 +595,25 @@ ggplot(pop_density, aes(x = tot_units, y = ttl_ppE)) +
     plot.caption = element_text(hjust = 0),
     legend.position = "right"
   )
-
+```
+To understand this relationship, linear and locally estimated scatterplot smoothing (LOESS) models were fitted on the population and housing units data across NYC tracts. If a linear model really was the best fit for this data, then the LOESS curve, which is drawn in green above, would have also been a straight line.\
+\
+The LOESS curve shows a nonlinear relation between housing units and population. The orange, **forced linear model is not a good fit for these data points**. Perhaps, there might be something different if the population is compared with residential areas (whose results are seen below).
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
 
 # Population and Housing Area
 ggplot(pop_density, aes(x = tot_resarea, y = ttl_ppE)) +
   # Plot all point in pop_density
   geom_point(alpha = 0.35, color = "#2b5c8f") +
   # Fit a LOESS model to see true relation between units and population
-  geom_smooth(aes(color = "Linear Fit (LM)"), method = "lm", se = FALSE) +
+  geom_smooth(aes(color = "Linear Fit"), method = "lm", se = FALSE) +
   geom_smooth(aes(color = "LOESS Curve"), method = "loess", se = FALSE) +
   scale_color_manual(
     name = "Trend Model",
-    values = c("Linear Fit (LM)" = "#d95f02", "LOESS Curve" = "#1b9e77")
+    values = c("Linear Fit" = "#d95f02", "LOESS Curve" = "#1b9e77")
   ) +
   scale_x_continuous(labels = comma) +
   scale_y_continuous(labels = comma) +
@@ -625,10 +632,10 @@ ggplot(pop_density, aes(x = tot_resarea, y = ttl_ppE)) +
   )
 
 ```
+The situation is not much different if we compare population to housing in residential area across NYC tracts. The graphs look almost identical, though there is a difference in some data points. However, the conclusion is still the same. **A forced linear model is not a good fit for this data, and the relationship between the two variables is nonlinear and much more complex.**
 
-
-#### NTA wiht highest building
-**What are the NTAs with highest buildings? (You can use PLUTO’s numfloors variable as a measure of height. You don’t need to get actual physical measurements.)**
+#### NTA with Highest Building
+**What are the NTAs with highest buildings?**
 ```{r}
 #| echo: true
 #| message: false
@@ -636,7 +643,7 @@ ggplot(pop_density, aes(x = tot_resarea, y = ttl_ppE)) +
 
 nta_pluto |>
   # filter out any empty records
-  filter(!is.na(NTA2020), numfloors < 110) |>
+  filter(!is.na(NTA2020), numfloors > 0) |>
   group_by(NTA2020, NTAName, BoroName) |>
   # Find the building with the most floors in each group
   summarise(
@@ -657,8 +664,14 @@ nta_pluto |>
   ) |>
   tab_source_note("Source: NYC Department of City Planning")
 
-
 ```
+The top two neighborhoods with the tallest building heights by number of floors are Battery Park City and Flatiron Union Square. This makes complete sense. In Battery Park City is the One World Trade Center, which is the highest building in New York City. Flatiron has the Empire State building at 102 floors.\
+\
+
+
+
+
+
 
 
 
