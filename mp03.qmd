@@ -12,8 +12,9 @@ format:
 ---
 
 ## Overview
-
-
+Received a survey from the US Census Bureau lately? If you did, congratulations! You are 1 in 480 U.S residents who received this survey this month!\
+\
+The United States Census Bureau is in charge of tracking demographics, income, education, and other categorical data for the U.S. population across the 50 states and other U.S. territories. It administers the American Community Survey which will be used in the analysis to come. This federal data combined with data from the New York City Department of Planning, will assist in analyzing population density and land usage in New York City as well as Indian communities across the United States.\
 
 ## Data Acquisition
 ```{r}
@@ -33,7 +34,6 @@ library(units)
 library(ggiraph)
 library(lwgeom)
 ```
-
 
 
 ### American Community Survey
@@ -171,7 +171,7 @@ load_nyc_nta <- function(){
 NYC_NTA <- load_nyc_nta()
 ```
 
-To connect `TRACT` to the `NYC_NTA` the tract data must be aggregated to the NTA level. The code below standardizes the coordinate system used across both datasets, computes summaries for total and Indian population aggregated by nyc neighborhood and attaches spatial geometry.
+To connect `TRACT` to the `NYC_NTA` the tract data must be aggregated to the NTA level. The code below standardizes the coordinate system used across both datasets, computes summaries for total and Indian population aggregated by NYC neighborhood and attaches spatial geometry.
 
 ```{r}
 #| echo: true
@@ -653,7 +653,7 @@ nta_pluto |>
   summarise(
     max_floors = max(numfloors, na.rm = TRUE), .groups = "drop") |>
   # Extract the neighborhoods with the tallest buildings
-  slice_max(max_floors, n = 10) |>
+  slice_max(max_floors, n = 5) |>
   gt() |>
   cols_label(
     NTAName = md("**Neighborhood (NTA)**"),
@@ -663,7 +663,7 @@ nta_pluto |>
   cols_hide(NTA2020) |>
   fmt_number(columns = max_floors, decimals = 0) |>
   tab_header(
-    title = "Top 10 NYC Neighborhoods by Tallest Building Height",
+    title = "Top 5 NYC Neighborhoods by Tallest Building Height",
     subtitle = "Measured by Maximum Number of Floors"
   ) |>
   tab_source_note("Source: NYC Department of City Planning")
@@ -727,40 +727,97 @@ It is difficult to imagine that this population distribution totals to about 9 m
 #| message: false
 #| warning: false
 
-pop_nyc_nta |>
-  # Add column that converts area of polygons in square feet to square miles
-  mutate(
-    area_sq_mi = as.numeric(set_units(st_area(geometry), "mi^2")),
-    # Add column computing population density per square miles
-    pop_density_sqmi = total_est_pop/area_sq_mi
+comm_tracts <- pluto |>
+  st_drop_geometry() |>
+  filter(!is.na(bct2020)) |>
+  mutate(bct2020 = sprintf("%.0f", as.numeric(bct2020))) |>
+  group_by(bct2020) |>
+  summarise(
+    total_bldg_area = sum(bldgarea, na.rm = TRUE),
+    comm_bldg_area  = sum(comarea, na.rm = TRUE),
+    .groups = "drop"
   ) |>
-  filter(total_est_pop > 0) |>
-  # Create a choropleth map with fill based on population density per mile
-  ggplot(aes(fill = pop_density_sqmi)) +
-  geom_sf(color = "white", linewidth = 0.1) +
-  scale_fill_viridis_c(
-    option = "mako",
-    direction = -1,
-    labels = comma,
-    name = "Residents per Sqaure Mile"
-  ) +
-  labs(
-    title = "Population Density Across NYC Neighborhoods",
-    subtitle = "Estimated residents per square mile",
-    caption = "Source: American Community Survey (2024) & NYC Department of City Planning"
-  ) +
-  theme_void() +
-  theme(
-    plot.title.position = "plot",
-    plot.caption.position = "plot",
-    plot.title = element_text(face = "bold", size = 14),
-    plot.caption = element_text(hjust = 0),
-    legend.position = "right"
+  filter(total_bldg_area > 0) |>
+  mutate(
+    is_primarily_comm = (comm_bldg_area/total_bldg_area) > 0.50
   )
+
+nyc_comm_pop <- tract_nta |>
+  st_drop_geometry() |>
+  mutate(
+    boro_digit = case_when(
+      BoroName == "Manhattan"     ~ "1",
+      BoroName == "Bronx"         ~ "2",
+      BoroName == "Brooklyn"      ~ "3",
+      BoroName == "Queens"        ~ "4",
+      BoroName == "Staten Island" ~ "5"
+    ),
+    bct2020 = paste0(boro_digit, str_sub(GEOID, 6, 11))
+  ) |>
+  left_join(comm_tracts, by = "bct2020")
+
+comm_pop_total <- sum(nyc_comm_pop$ttl_ppE[nyc_comm_pop$is_primarily_comm], na.rm = TRUE)
+comm_pop_share <- comm_pop_total/sum(nyc_comm_pop$ttl_ppE, na.rm = TRUE)
+
+
+```
+Primary commercial was defined using the PLUTO data. By looking at commercial area as a percentage of building area, it is evident which buildings are used primarily for commercial purposes and not. If a building has a primary commercial share of over 50%, that is classified as a commercial building.\
+\
+In those commercial buildings, the amount of residents were summed and a share of residents to New Yorkers was computed. There are about `r comma(comm_pop_total)` residents that live in primarily commercial buildings according to this definition, and they occupy `r percent(comm_pop_share, accuracy = 0.01)` of the total New York population.
+
+## Final Deliverable: Atlas of Communities Entry
+#### The History of Indian Immigration and Where These Communities Stand Today
+The Indian population in the United States has shifted considerably over the last century. Indian immigration was recognized as a new wave of immigration in the early 1900s, when communities of Punjabi men came to America in hopes of work. They landed on the West Coast in states such as Oregon and California for work on the Western Pacific Railroad. They eventually pursued agricultural ventures and became land owners, much to the disappointment of American communities. This increasing hostility towards Indian and Asian groups in general would pose significant threats to immigration in the following decades.\
+\
+As described in the [EBSCO Academic Journal](https://www.ebsco.com/research-starters/social-sciences-and-humanities/asian-indian-immigrants/), the first anti-Asian recorded congressional legislation was the Immigration Act of 1917, which restricted immigration in general from Asia. Following it in 1923 was United States v. Bhagat Singh Thind, where Indian immigrants were denied the right to naturalize meaning those already holding citizenship were no longer entitled to it. A year later, the Immigration Act of 1924 was passed allowing 2% of the host country’s population to immigrate but this cap was insignificant considering the highly populous countries of Asia.\
+\
+These bans on immigration posed a significant issue until the Cold War era when the Hart-Celler Act was passed in 1965. This legislation encouraged immigration from Asia and abolished the quotas on immigration based on nationality. This meant Indians could freely immigrate to start new lives as families or find work internationally. About 800,000 Indians were in the United States by 1990.
+
+```{r}
+#| include: false
+
+us_indian_pop <- get_acs(
+  geography = "us",
+  variables = "B02015_021",
+  year = 2024,
+  survey = "acs5"
+)
+```
+
+#### Visualization Indian Populations Nationwide
+As of 2024, `r comma(us_indian_pop$estimate)` Indians are scattered across the United States. The interactive chart below shows population densities of Indian groups by state.
+
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+
+us_states <- get_acs(geography = "state", 
+                     variables = "B02015_021", 
+                     year = 2024, 
+                     geometry = TRUE, 
+                     resolution = "20m") |>
+  filter(NAME != "Puerto Rico") |>
+  shift_geometry()
+
+p_us <- ggplot(us_states) +
+  geom_sf_interactive(
+    aes(fill = estimate, tooltip = paste0(NAME, ": ", scales::comma(estimate)), data_id = GEOID),
+    color = "white", linewidth = 0.2
+  ) +
+  scale_fill_viridis_c(option = "mako", direction = -1, trans = "sqrt", labels = scales::comma, name = "Indian Pop.") +
+  labs(title = "Indian Americans Across the United States", caption = "Source: 2024 ACS 5-Year Estimates") +
+  theme_minimal()
+
+girafe(ggobj = p_us)
 
 ```
 
-## Final Deliverable: Atlas of Communities Entry
+From the chart, it is evident the states with the highest Indian populations are California, New York, and Texas. While Illinois is also in a darker shaded blue, it does not compare to the overall populations in these three states. These states have historic relations to Indian populations. For example, the tallest statue in Texas, the Statue of Union is of the Hindu god Hanuman. In New York, the first ever Hindu temple in North America was formed in Flushing in the 1970s and still is a cultural landmark for many Indian families today. Of course, we also have California which we have spoken about already.\
+
+#### Indian Population in New York City
+We have already mentioned the West Coast, but New York is also a immigration hotspot. Indian communities spread into areas like Jackson Heights and Flushing. Those populations grew quickly due to affordable housing and a sense of community. However, over time, this wave of immigrants became established and were able to move out of these areas and into more suburban neighborhoods.
+
 ```{r}
 #| echo: true
 #| message: false
@@ -798,32 +855,10 @@ pop_nyc_nta |>
   )
 
 ```
+The neighborhood with the highest concentration of Indians is likely Bellerose or Floral Park out in Queens occupying `r percent(max(summary_nta$indian_est_pop/summary_nta$total_est_pop, na.rm = TRUE), accuracy = 0.1)` of that area's population. Queens alone in 2024 boasts a population of `r comma(sum(summary_nta$indian_est_pop[startsWith(summary_nta$NTA2020, "QN")], na.rm = TRUE))` Indian residents. This is `r percent(sum(summary_nta$indian_est_pop[startsWith(summary_nta$NTA2020, "QN")], na.rm = TRUE)/sum(summary_nta$indian_est_pop, na.rm = TRUE), accuracy = 0.1)` of the total Indian population in New York City.
 
-```{r}
-#| echo: true
-#| message: false
-#| warning: false
-
-us_states <- get_acs(geography = "state", 
-                     variables = "B02015_002", 
-                     year = 2024, 
-                     geometry = TRUE, 
-                     resolution = "20m") |>
-  filter(NAME != "Puerto Rico") |>
-  shift_geometry()
-
-p_us <- ggplot(us_states) +
-  geom_sf_interactive(
-    aes(fill = estimate, tooltip = paste0(NAME, ": ", scales::comma(estimate)), data_id = GEOID),
-    color = "white", linewidth = 0.2
-  ) +
-  scale_fill_viridis_c(option = "mako", direction = -1, trans = "sqrt", labels = scales::comma, name = "Indian Pop.") +
-  labs(title = "Indian Americans Across the United States", caption = "Source: 2024 ACS 5-Year Estimates") +
-  theme_minimal()
-
-girafe(p_us)
-
-```
+#### Final Remarks
+While we have seen Indian subgroups concentrated in certain states, areas, and neighborhoods, it is clear that their communities exist all across the country. Their history is one that began many decades ago but will continue to be shaped in the future.
 
 ::: {.callout-note title="AI Usage Statement" collapse="true"}
 
