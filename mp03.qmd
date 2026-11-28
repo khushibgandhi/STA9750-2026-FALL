@@ -30,6 +30,8 @@ library(skimr)
 library(scales)
 library(gt)
 library(units)
+library(ggiraph)
+library(lwgeom)
 ```
 
 
@@ -257,6 +259,8 @@ load_nyc_pluto <- function(){
 NYC_PLUTO <- load_nyc_pluto()
 
 ```
+## Data Cleaning and Preparation
+Data cleaning was completed as a part of the import steps above. Initial exploration using `skim()` and `glimpse()` were conducted but any additional checks will be run if any other issues are identified.
 
 
 ## Data Integration and Initial Exploration
@@ -643,7 +647,7 @@ The situation is not much different if we compare population to housing in resid
 
 nta_pluto |>
   # filter out any empty records
-  filter(!is.na(NTA2020), numfloors > 0) |>
+  filter(!is.na(NTA2020), numfloors < 110) |>
   group_by(NTA2020, NTAName, BoroName) |>
   # Find the building with the most floors in each group
   summarise(
@@ -667,16 +671,57 @@ nta_pluto |>
 ```
 The top two neighborhoods with the tallest building heights by number of floors are Battery Park City and Flatiron Union Square. This makes complete sense. In Battery Park City is the One World Trade Center, which is the highest building in New York City. Flatiron has the Empire State building at 102 floors.\
 \
-
-
-
-
-
-
+An important note is that in the original calculation, the neighborhood with the highest building in floors was Borough Park with a 343 floor building. This does not make sense, and is an example of inaccurate reporting. There is no building in Brooklyn with 343 floors. That is why the code was later modified to only include entries with less than 110 floors.
 
 
 #### Visualizing Population Density
-**Visualize how population density varies across NYC?**
+**How does population density vary across NYC?**
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+
+pop_nyc_nta |>
+  # Add column that converts area of polygons in square feet to square miles
+  mutate(
+    area_sq_mi = as.numeric(set_units(st_area(geometry), "mi^2")),
+    # Add column computing population density per square miles
+    pop_density_sqmi = total_est_pop/area_sq_mi
+  ) |>
+  filter(total_est_pop > 0) |>
+  # Create a chloropleth map with fill based on population density per mile
+  ggplot(aes(fill = pop_density_sqmi)) +
+  geom_sf(color = "white", linewidth = 0.1) +
+  scale_fill_viridis_c(
+    option = "mako",
+    direction = -1,
+    labels = comma,
+    name = "Residents per Square Mile"
+  ) +
+  labs(
+    title = "Population Density Across NYC Neighborhoods",
+    subtitle = "Estimated residents per square mile",
+    caption = "Source: American Community Survey (2024) & NYC Department of City Planning"
+  ) +
+  theme_void() +
+  theme(
+    plot.title.position = "plot",
+    plot.caption.position = "plot",
+    plot.title = element_text(face = "bold", size = 14),
+    plot.caption = element_text(hjust = 0),
+    legend.position = "right"
+  )
+
+
+```
+Population density is widely scattered across the five boroughs and each of the neighborhoods. There is a high concentration of individuals in Manhattan, specifically on the East and West sides of Central Park. There are also some population dense areas on the Brooklyn Queens border, as well as near Laguardia Airport (Jackson Heights, Elmhurst and Corona). Other notable areas include the South Bronx and Sunset Park.\
+\
+Overall, population dense areas are concentrated in Manhattan and on waterfronts, decreasing as neighborhoods become further from the borough centers. begins to decrease as we spread out to the borders of each of the boroughs. The white spaces on the graphs are areas with 0 residents. The white rectangle in the middle of Manhattan is evidently Central Park. Other blank spaces were also referenced on Google Maps, and were found to represent NYC Parks and cemeteries.\
+\
+It is difficult to imagine that this population distribution totals to about 9 million residents in New York City. However, aesthetically, the visualization is skewed because neighborhoods such as those in Manhattan within a span of a few blocks have almost 160,000 residents per square mile. Even the light green neighborhoods have 20 to 30 thousands residents per square mile which means the average of 9 million residents is plausible.
+
+#### Primary Commercial
+**How many New Yorkers live in areas that could be described as ‘primarily commercial’? (This one is particularly open-ended.)**
 ```{r}
 #| echo: true
 #| message: false
@@ -713,15 +758,75 @@ pop_nyc_nta |>
     legend.position = "right"
   )
 
-
 ```
 
-#### Primary Commercial
-**How many New Yorkers live in areas that could be described as ‘primarily commercial’? (This one is particularly open-ended.)**
+## Final Deliverable: Atlas of Communities Entry
 ```{r}
 #| echo: true
 #| message: false
 #| warning: false
 
+pop_nyc_nta |>
+  # Add column that converts area of polygons in square feet to square miles
+  mutate(
+    area_sq_mi = as.numeric(set_units(st_area(geometry), "mi^2")),
+    # Add column computing population density per square miles
+    pop_density_sqmi = indian_est_pop/area_sq_mi
+  ) |>
+  filter(indian_est_pop > 0) |>
+  # Create a chloropleth map with fill based on population density per mile
+  ggplot(aes(fill = pop_density_sqmi)) +
+  geom_sf(color = "white", linewidth = 0.1) +
+  scale_fill_viridis_c(
+    option = "mako",
+    direction = -1,
+    labels = comma,
+    name = "Residents per Square Mile"
+  ) +
+  labs(
+    title = "Indian Population Density Across NYC Neighborhoods",
+    subtitle = "Estimated Indian residents per square mile",
+    caption = "Source: American Community Survey (2024) & NYC Department of City Planning"
+  ) +
+  theme_void() +
+  theme(
+    plot.title.position = "plot",
+    plot.caption.position = "plot",
+    plot.title = element_text(face = "bold", size = 14),
+    plot.caption = element_text(hjust = 0),
+    legend.position = "right"
+  )
+
 ```
 
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+
+us_states <- get_acs(geography = "state", 
+                     variables = "B02015_002", 
+                     year = 2024, 
+                     geometry = TRUE, 
+                     resolution = "20m") |>
+  filter(NAME != "Puerto Rico") |>
+  shift_geometry()
+
+p_us <- ggplot(us_states) +
+  geom_sf_interactive(
+    aes(fill = estimate, tooltip = paste0(NAME, ": ", scales::comma(estimate)), data_id = GEOID),
+    color = "white", linewidth = 0.2
+  ) +
+  scale_fill_viridis_c(option = "mako", direction = -1, trans = "sqrt", labels = scales::comma, name = "Indian Pop.") +
+  labs(title = "Indian Americans Across the United States", caption = "Source: 2024 ACS 5-Year Estimates") +
+  theme_minimal()
+
+girafe(p_us)
+
+```
+
+::: {.callout-note title="AI Usage Statement" collapse="true"}
+
+Gemini was used to help write the code in this project, but all non-code text was generated without the use of any Generative AI tools.
+
+:::
