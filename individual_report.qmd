@@ -1,0 +1,12 @@
+---
+title: "individual_report"
+subtitle: "nyc homelessness"
+author: Khushi Gandhi
+format:
+  html:
+    toc: true
+    toc-location: left
+    toc-title: "On this page"
+    toc-depth: 4
+    code-fold: TRUE
+---
