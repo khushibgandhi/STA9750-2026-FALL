@@ -32,6 +32,7 @@ Answering this question involved solved many data discrepancies and trying to co
 
 library(tidyverse)
 library(tidycensus)
+library(dplyr)
 library(stringr)
 library(httr2)
 library(rvest)
@@ -45,6 +46,8 @@ library(sf)
 ```
 
 ### Homeless 311
+The [Homeless 311](https://data.cityofnewyork.us/Social-Services/Homeless-311/heuw-79cz/about_data) dataset is a subset of the [311 Service Requests from 2020 to Present](https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2020-to-Present/erm2-nwe9/about_data), both of which are regularly updated. The code below imports the data, downloading it to a local file if it does not already exist.
+
 ```{r}
 #| echo: true
 #| message: false
@@ -107,9 +110,13 @@ load_homeless_311 <- function() {
 
 homeless_311 <- load_homeless_311()
 ```
-The [Homeless 311](https://data.cityofnewyork.us/Social-Services/Homeless-311/heuw-79cz/about_data) dataset is a subset of the [311 Service Requests from 2020 to Present](https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2020-to-Present/erm2-nwe9/about_data), both of which are regularly updated. The Homeless 311 data contains information on homeless-related 311 calls including the issue creation/close date, incident location, agency responsible, complaint type to name a few. Of the 39 features about seven will be relevant to this report. However, the above acquisition is an extremely simple import and the data will be heavily filtered further on.
+The Homeless 311 data contains information on homeless-related 311 calls including the issue creation/close date, incident location, agency responsible, complaint type to name a few. Of the 39 features about seven will be relevant to this report. However, the above acquisition is an extremely simple import and the data will be heavily filtered further on.
 
 ### DHS Drop In Centers
+The [Department of Homeless Services](https://www.nyc.gov/site/dhs/index.page) is the public agency that aims to provide emergency shelters and resources for those facing homelessness and reduce the number of households at risk of being homeless in general.\
+\
+Drop-in centers are operated by the DHS and their non-profit partners. The centers provide meals, clothing, showers and services to support homeless individuals. The drop in center data set contains geographic information about these locations. The code below uses the same data import strategy above to acquire the location of DHS operated drop-in centers. The eight centers are listed below.
+
 ```{r}
 #| echo: true
 #| message: false
@@ -171,10 +178,14 @@ load_drop_in <- function() {
 }
 
 dhs_drop_in <- load_drop_in()
+
+dhs_drop_in |> select(c(`Center Name`, `Borough`, `Address`, `Postcode`)) |> gt()
 ```
-Drop-in centers are operated by the DHS and their non-profit partners. The centers provide meals, clothing, showers and services to support homeless individuals. The drop in center data set contains geographic information about these locations. While these eight drop-in centers will be used to reference distance to ZIP codes with higher resolution times, these locations are not the only services provided to homeless individuals throughout NYC. The city also offers safe havens where people can stop in for showers, beds, or emergency shelter. However, those locations are confidential, and therefore will not be considered in this analysis.
+
+While these eight drop-in centers will be used to reference distance to ZIP codes with higher resolution times, these locations are not the only services provided to homeless individuals throughout NYC. The city also offers safe havens where people can stop in for showers, beds, or emergency shelter. However, those locations are confidential, and therefore will not be considered in this analysis.
 
 ### Spatial Data for Mapping
+To further enhance this analysis, maps created using spatial data. The code below reads GEOJSON files from the NYC Open Data site. The three spatial data files requires give informaiton on NYC zip codes, borders and NYPD sectors.
 ```{r}
 #| echo: true
 #| message: false
@@ -185,11 +196,24 @@ nyc_bords <- st_read("https://data.cityofnewyork.us/api/v3/views/gthc-hcne/query
 nypd_sectors <- st_read("https://data.cityofnewyork.us/api/v3/views/5rqd-h5ci/query.geojson?accessType=DOWNLOAD", quiet = TRUE)
 ```
 
+
+
+
 ## Data Preparation
+Since Homeless 311 is part of the larger 311 dataset, many of the columns are irrelevant to this analysis. The features of importance here are creation/closing date, responding agency, incident zip code/borough, geographic coordinates, complaint type and unique key.\ 
+\
+An issue with this data is that there is no individual feature that reports the resolve hours. However, by parsing the created/closed dates as time strings, the difference was calculated and added a column `resolve_hrs`. Another aspect to consider is that not all complaints have been closed yet. For that reason, only complaints with a closed time less than or equal to 720 hours (30 days) were kept. The 720 hours was chosen because it is reasonable to expect that a report would be resolved within a month. Ideally, it would be solved much faster, but extreme cases may require longer time.\
+\
+Lastly, to ensure report reproducibility, only cases before October 16th are included in this analysis as the Homeless 311 dataset is updated very frequently. There is no statistical reason as to why October 16th was chosen, only because the local file, before caching it, was downloaded on that date.
 ```{r}
 #| echo: true
 #| message: false
 #| warning: false
+
+# Clean Homeless 311 data
+# 1) select needed columns
+# 2) parse created and clsoed date into time string and obtain resolve hours
+# 3) limit resolve hours to 30 days and look at entries only before mid-October 2026
 
 cleaned_311 <- homeless_311 |> 
   select(c("created_date", "closed_date", "agency", "agency_name", "incident_zip", "longitude", "latitude", "unique_key", "complaint_type", "borough")) |>
@@ -222,9 +246,6 @@ cleaned_311 <- homeless_311 |>
     resolve_hrs <= 720
   )
 
-# Clean Drop-In Center coordinates
-centers_clean <- dhs_drop_in |>
-  filter(!is.na(Latitude), !is.na(Longitude))
 ```
 
 ## Exploratory Data Analysis
@@ -285,7 +306,6 @@ long_boro <- summary_boro |>
     )
   )
 
-
 ggplot(long_boro, aes(x = value, y = reorder(borough, value), fill = metric_2))+
   geom_col()+
   geom_text(aes(label = ifelse(
@@ -321,7 +341,7 @@ Manhattan received about 101,000 requests and had a median resolution time of 2.
 
 
 ### Agencies Responding to Homeless Requests
-The [Department of Homeless Services](https://www.nyc.gov/site/dhs/index.page) (DHS) is the public agency that aims to provide emergency shelters and resources for those facing homelessness and reduce the number of households at risk of being homeless in general. Given such, it can be assumed they handle most homeless complaints in NYC. The graph below depicts what percentage of total requests the DHS responded to between 2020 and 2026.
+The DHS is the public agency that aims to provide emergency shelters and resources for those facing homelessness and reduce the number of households at risk of being homeless in general. Given such, it can be assumed they handle most homeless complaints in NYC. The graph below depicts what percentage of total requests the DHS responded to between 2020 and 2026.
 
 ```{r}
 #| echo: true
@@ -420,8 +440,7 @@ map_dhs <- nyc_zip |>
   mutate(zcta5 = as.character(zcta5)) |>
   left_join(zip_dhs, by = c("zcta5" = "incident_zip"))
 
-centers_sf_dhs <- centers_clean |>
-  filter(!is.na(Longitude), !is.na(Latitude)) |>
+centers_sf_dhs <- dhs_drop_in |>
   st_as_sf(coords = c("Longitude", "Latitude"), crs = 4326) |>
   st_transform(st_crs(map_dhs))
 
@@ -435,8 +454,7 @@ map_dhs_int <- map_dhs |>
     )
   )
 
-centers_sf_int <- centers_clean |>
-  filter(!is.na(Longitude), !is.na(Latitude)) |>
+centers_sf_int <- dhs_drop_in |>
   st_as_sf(coords = c("Longitude", "Latitude"), crs = 4326) |>
   st_transform(st_crs(map_dhs)) |>
   mutate(
@@ -446,7 +464,6 @@ centers_sf_int <- centers_clean |>
     )
   )
 
-# 2. Build interactive ggplot
 p_dhs <- ggplot() +
   geom_sf_interactive(
     data = map_dhs_int,
@@ -493,7 +510,6 @@ p_dhs <- ggplot() +
     plot.margin = margin(15, 15, 15, 15)
   )
 
-# 3. Render HTML widget with hover highlight and zoom/pan
 girafe(
   ggobj = p_dhs,
   options = list(
@@ -504,6 +520,9 @@ girafe(
 )
 
 ```
+Median resolution times seem to be higher on borough borders. In Queens, zip codes 11426 and 11001, Bellerose and Floral Park respectively, have the highest resolve hours. In Brooklyn, it is zip code 11228, Dyker Heights and 10309, which is multiple neighborhoods, in Staten Island. Given these zip codes are relatively far from their nearest drop-in centers, the assumption that resolution time and distance to the nearest center are related seems plausible.\
+\
+The Bronx and Manhattan tell a different story. In the Bronx, there is no central focus as to to which areas have the highest resolve hours. For Manhattan, there is also a scatter of resolve time though interestingly enough, zip codes closest to drop-in centers have the most significant median resolve hours. For example, zip code 10036, which is the Times Square area has a drop-in center nearby but still has a median resolve time of 4.78 hours  at 8,749 requests.
 
 ### Response Times for NYPD Routed 311 Requests
 ```{r}
@@ -613,7 +632,7 @@ girafe(
 
 
 # 1. DHS: Distance to Nearest Drop-In Center vs. Response Time ----
-centers_sf <- st_as_sf(centers_clean, coords = c("Longitude", "Latitude"), crs = 4326)
+centers_sf <- st_as_sf(dhs_drop_in, coords = c("Longitude", "Latitude"), crs = 4326)
 
 dhs_stats <- map_dhs |>
   filter(!is.na(median_hrs)) |>
