@@ -11,18 +11,15 @@ format:
     code-fold: TRUE
 ---
 ## Overview
-
-Homelessness in New York City has been an increasing concern in the past decade, with 140,000 unsheltered individuals as of March 2026. The [Office of the New York State Comptroller](https://www.osc.ny.gov/press/releases/2026/03/dinapoli-report-analyzes-increases-nycs-unsheltered-population-and-spending) reports a 78% rise in the NYC homeless population since 2019. Given such, added resources are necessary through expanded outreach and services.\
+With significant changes to the homeless population in recent years, resource availability and support for housing insecurity has become an increasing concern. The socioeconomic issue is complex to tackle, especially in a large metropolitan area, such as New York City. Many factors contribute to homelessness in NYC including, but is not limited to geographic differences, rent burden, eviction rates, income and seasonal conditions. As reported by the Office of the New York State Comptroller, New York City has 140,000 unsheltered individuals as of March 2026, a 78% rise in the homeless population since 2019. The city alone constitutes 93% of the state’s increase in the total homeless count as of 2025.\
 \
-To understand this change in population and the current support systems a extensive study was conducted on [NYC Homelessness & Resource Utilization](https://khushibgandhi.github.io/STA9750-2026-FALL/summary_report). It addressed the following overarching question:
+With these economic and environmental factors constantly evolving, NYC must be well-equipped with funding, resources and programs to support the homeless population. There are of course many programs currently in place to alleviate the burdens caused by housing insecurity. NYC operates drop-in centers and safe havens, locations where those in need of shelter can stay temporarily with access to hot meals, beds, showers, and social services to stabilize the unsheltered situation. Despite these efforts, it is difficult to say whether these resources are matching demand.\
+ 
+> **Overarching Question**: How has NYC’s homeless population changed over the past decade, and have the city’s shelter and support resources kept pace with that change across neighborhoods?
+>
+> **Specific Question**: How well are street-level resources meeting demand?
 
-> How has NYC's homeless population changed over the past decade, and have the city's shelter and support resources kept pace with that change across neighborhoods?
-
-To answer this, population trends, geographic differences, hubspot challenges, housing pressure, resource demand, housing and weather impacts were analyzed. This report addresses **resource demand**, specifically:\
-
-> How well are street-level resources meeting demand?
-
-Answering this question involved solved many data discrepancies and trying to contextualize some odd results. By analzing 311 homeless person assistance and encampment requests: response and resolution times by borough, and whether they grow alongside the population. Compare this with the locations of drop-in centers and safe havens.
+While the overarching question address both changes in the unsheltered population and resource accessibility, the focus of this report is the latter half. By observing resolution times across different boroughs and complaint types, and comparing this with the locations of drop-in centers, this report will attempt to answer whether NYC resources are responding well to the increase in the homeless population.
 
 ## Data Acquisition
 ```{r}
@@ -113,9 +110,7 @@ homeless_311 <- load_homeless_311()
 The Homeless 311 data contains information on homeless-related 311 calls including the issue creation/close date, incident location, agency responsible, complaint type to name a few. Of the 39 features about seven will be relevant to this report. However, the above acquisition is an extremely simple import and the data will be heavily filtered further on.
 
 #### DHS Drop In Centers
-The [Department of Homeless Services](https://www.nyc.gov/site/dhs/index.page) is the public agency that aims to provide emergency shelters and resources for those facing homelessness and reduce the number of households at risk of being homeless in general.\
-\
-Drop-in centers are operated by the DHS and their non-profit partners. The centers provide meals, clothing, showers and services to support homeless individuals. The drop in center data set contains geographic information about these locations. The code below uses the same data import strategy above to acquire the location of DHS operated drop-in centers. The eight centers are listed below.
+The [Department of Homeless Services](https://www.nyc.gov/site/dhs/index.page) is the public agency that aims to provide emergency shelters and resources for those facing homelessness and reduce the number of households at risk of being homeless in general. Drop-in centers are operated by the DHS and their non-profit partners. The centers provide meals, clothing, showers and services to support homeless individuals. The drop in center data set contains geographic information about these locations. The code below uses the same data import strategy above to acquire the location of DHS operated drop-in centers. The eight centers are listed below.
 
 ```{r}
 #| echo: true
@@ -182,20 +177,17 @@ dhs_drop_in <- load_drop_in()
 dhs_drop_in |> select(c(`Center Name`, `Borough`, `Address`, `Postcode`)) |> 
   gt() |>
   tab_header(
-    title    = md("**311 Homeless Service Requests by Complaint Type and Agency**"),
-    subtitle = "Comparison of DHS vs. NYPD Case Volume (through Oct 15, 2026)"
-  ) |>
+    title = md("**311 Homeless Service Requests by Complaint Type and Agency**"),
+    subtitle = "Comparison of DHS vs. NYPD Case Volume (through Oct 15, 2026)") |>
   tab_source_note(
-    source_note = "Source: NYC Open Data (DHS Drop-In Centers)"
-  ) |>
+    source_note = "Source: NYC Open Data (DHS Drop-In Centers)") |>
   tab_options(
-    table.width                       = pct(100),
-    heading.align                     = "left",
-    column_labels.font.weight         = "bold",
-    column_labels.border.top.width    = px(2),,
+    table.width = pct(100),
+    heading.align = "left",
+    column_labels.font.weight = "bold",
+    column_labels.border.top.width = px(2),,
     column_labels.border.bottom.width = px(1.5),
-    data_row.padding                  = px(8)
-  )
+    data_row.padding = px(8)  )
 ```
 
 While these eight drop-in centers will be used to reference distance to ZIP codes with higher resolution times, these locations are not the only services provided to homeless individuals throughout NYC. The city also offers safe havens where people can stop in for showers, beds, or emergency shelter. However, those locations are confidential, and therefore will not be considered in this analysis.
@@ -223,9 +215,8 @@ Lastly, to ensure report reproducibility, only cases before October 16th are inc
 #| message: false
 #| warning: false
 
-# Clean Homeless 311 data
 # 1) select needed columns
-# 2) parse created and clsoed date into time string and obtain resolve hours
+# 2) parse created and closed date into time string and obtain resolve hours
 # 3) limit resolve hours to 30 days and look at entries only before mid-October 2026
 
 cleaned_311 <- homeless_311 |> 
@@ -234,31 +225,19 @@ cleaned_311 <- homeless_311 |>
   drop_na() |>
   filter(
     borough != "Unspecified",
-    agency %in% c("DHS", "NYPD")
-  ) |>
+    agency %in% c("DHS", "NYPD")  ) |>
   mutate(
-    created_date = parse_date_time(
-      created_date,
-      orders = c("mdy_HMS", "mdy_HM", "ymd_HMS", "ymd_HM"),
-      tz = "America/New_York"
-    ),
-    closed_date = parse_date_time(
-      closed_date,
-      orders = c("mdy_HMS", "mdy_HM", "ymd_HMS", "ymd_HM"),
-      tz = "America/New_York"
-    ),
+    created_date = parse_date_time(created_date, orders = c("mdy_HMS", "mdy_HM", "ymd_HMS", "ymd_HM"), tz = "America/New_York"),
+    closed_date = parse_date_time(closed_date, orders = c("mdy_HMS", "mdy_HM", "ymd_HMS", "ymd_HM"), tz = "America/New_York"),
     resolve_hrs = as.numeric(difftime(closed_date, created_date, units = "hours")),
     longitude   = as.numeric(longitude),
-    latitude    = as.numeric(latitude)
-  ) |>
+    latitude    = as.numeric(latitude)) |>
   filter(
     !is.na(created_date),
     !is.na(closed_date),
     created_date <= ymd_hms("2026-10-15 11:25:16", tz = "America/New_York"),
     resolve_hrs >= 0,
-    resolve_hrs <= 720
-  )
-
+    resolve_hrs <= 720)
 ```
 
 ## Exploratory Data Analysis
@@ -267,6 +246,10 @@ cleaned_311 <- homeless_311 |>
 #| echo: true
 #| message: false
 #| warning: false
+
+# 1) Add year as a 'year' type column and complaint types
+# 2) Sum complaint types across year
+# 3) Create a vertical stacked column chart with call volume and complaint type across years
 
 complaint_yearly <- cleaned_311 |>
   mutate(year = year(created_date)) |>
@@ -298,8 +281,8 @@ ggplot(complaint_yearly, aes(x = factor(year), y = n_requests, fill = complaint_
     name = "Complaint Type"
   ) +
   labs(
-    title = "Annual Volume of NYC 311 Homeless Service Complaints by Type",
-    subtitle = "Total requests per year segmented by complaint category (through Oct 15, 2026)",
+    title = "Annual Volume of NYC 311 Homeless Service Complaints",
+    subtitle = "Requests per year sorted by complaint category (through Oct 15, 2026)",
     x = "Year",
     y = "Number of Requests",
     caption = "Source: NYC Open Data (Homeless 311)"
@@ -320,33 +303,36 @@ ggplot(complaint_yearly, aes(x = factor(year), y = n_requests, fill = complaint_
 #| message: false
 #| warning: false
 
+# 1) Create variable to store median resolve hours
+# 2) Create a vertical bar chart that shows the distribution of resolve hours for 311 calls
+
 med_hrs <- median(cleaned_311$resolve_hrs, na.rm = TRUE)
 
 ggplot(cleaned_311, aes(x = resolve_hrs)) +
   geom_histogram(
     binwidth = 1,
     boundary = 0,
-    fill     = viridisLite::mako(1, begin = 0.35),
-    color    = "white",
+    fill = viridisLite::mako(1, begin = 0.35),
+    color = "white",
     linewidth = 0.25
   ) +
   geom_vline(
     xintercept = med_hrs,
-    linetype   = "dashed",
-    color      = "#E63946",
-    linewidth  = 0.8
+    linetype = "dashed",
+    color = "#E63946",
+    linewidth = 0.8
   ) +
   annotate(
     "label",
-    x        = med_hrs + 1.2,
-    y        = Inf,
-    vjust    = 1.4,
-    hjust    = 0,
-    label    = sprintf("Median: %.2f hrs", med_hrs),
-    fill     = "white",
-    color    = "#E63946",
+    x = med_hrs + 1.2,
+    y = Inf,
+    vjust = 1.4,
+    hjust = 0,
+    label = sprintf("Median: %.2f hrs", med_hrs),
+    fill = "white",
+    color = "#E63946",
     fontface = "bold",
-    size     = 3.4,
+    size = 3.4,
     label.size = 0.3
   ) +
   coord_cartesian(xlim = c(0, 35)) +
@@ -360,19 +346,19 @@ ggplot(cleaned_311, aes(x = resolve_hrs)) +
     expand = expansion(mult = c(0, 0.08))
   ) +
   labs(
-    title    = "Distribution of NYC 311 Homeless Service Resolution Times",
+    title = "Distribution of NYC 311 Homeless Service Resolution Times",
     subtitle = "Zoomed to 0–35 hours; sharp right skew prompts median use over mean",
-    x        = "Hours to Resolve",
-    y        = "Number of Requests",
+    x = "Hours to Resolve",
+    y = "Number of Requests",
     caption  = "Source: NYC Open Data (Homeless 311)"
   ) +
   theme_minimal(base_size = 12) +
   theme(
-    plot.title         = element_text(face = "bold", size = 13),
+    plot.title = element_text(face = "bold", size = 13),
     plot.title.position = "plot",
-    plot.caption       = element_text(hjust = 0),
+    plot.caption = element_text(hjust = 0),
     panel.grid.major.x = element_blank(),
-    panel.grid.minor   = element_blank()
+    panel.grid.minor = element_blank()
   )
 ```
 To gain a preliminary understanding of the data, a distribution of response times was created. The relationship between resolve hours and total number of requests resembles an exponential distribution. This is expected, and ideal even, as the chart implies very few cases have high resolution times. However, the right skew causes the mean to be an inaccurate representation of the average resolve hours. Therefore, this analysis will use median resolution hours instead.
@@ -388,25 +374,11 @@ It is possible that volume could affect response speed by borough. However, the 
 
 summary_boro <- cleaned_311 |>
   group_by(borough) |>
-  summarise(
-    requests = n(),
-    median_hrs = median(resolve_hrs, na.rm = TRUE),
-    .groups = "drop"
-  )
+  summarise(requests = n(), median_hrs = median(resolve_hrs, na.rm = TRUE), .groups = "drop")
 
 long_boro <- summary_boro |>
-  pivot_longer(
-    cols = c(requests, median_hrs),
-    names_to = "metric",
-    values_to =  "value"
-  ) |>
-  mutate(
-    metric_2 = ifelse(
-      metric == "requests",
-      "Total Requests",
-      "Median Resolution Time (hours)"
-    )
-  )
+  pivot_longer(cols = c(requests, median_hrs), names_to = "metric", values_to =  "value") |>
+  mutate(metric_2 = ifelse(metric == "requests", "Total Requests", "Median Resolution Time (hours)"))
 
 ggplot(long_boro, aes(x = value, y = reorder(borough, value), fill = metric_2)) +
   geom_col(width = 0.68) +
@@ -414,12 +386,11 @@ ggplot(long_boro, aes(x = value, y = reorder(borough, value), fill = metric_2)) 
     aes(label = ifelse(
       metric_2 == "Total Requests",
       comma(round(value)),
-      sprintf("%.1f hrs", value)
-    )),
-    hjust    = -0.15,
-    size     = 3.4,
+      sprintf("%.1f hrs", value))),
+    hjust = -0.15,
+    size = 3.4,
     fontface = "bold",
-    color    = "#1f2937"
+    color = "#1f2937"
   ) +
   facet_wrap(~metric_2, scales = "free_x") +
   scale_x_continuous(
@@ -427,32 +398,30 @@ ggplot(long_boro, aes(x = value, y = reorder(borough, value), fill = metric_2)) 
     expand = expansion(mult = c(0, 0.35))
   ) +
   scale_fill_manual(values = c(
-    "Total Requests"                 = viridisLite::mako(1, begin = 0.35),
+    "Total Requests" = viridisLite::mako(1, begin = 0.35),
     "Median Resolution Time (hours)" = viridisLite::mako(1, begin = 0.78)
   )) +
   labs(
-    title    = "Demand vs. Response Speed by Borough",
+    title = "Demand vs. Response Speed by Borough",
     subtitle = "Comparison of 311 request volume and median respomse time across NYC boroughs",
-    x        = NULL,
-    y        = NULL,
+    x = NULL,
+    y = NULL,
     caption  = "Source: NYC Open Data (Homeless 311)"
   ) +
   theme_minimal(base_size = 12) +
   theme(
-    strip.text         = element_text(face = "bold", size = 11, color = "#1f2937"),
+    strip.text = element_text(face = "bold", size = 11, color = "#1f2937"),
     panel.grid.major.y = element_blank(),
-    panel.grid.minor   = element_blank(),
-    plot.title         = element_text(face = "bold", size = 13),
+    panel.grid.minor = element_blank(),
+    plot.title = element_text(face = "bold", size = 13),
     plot.title.position = "plot",
-    plot.caption       = element_text(hjust = 0),
-    legend.position    = "none",
-    panel.spacing.x    = unit(1.2, "cm")
-  )
+    plot.caption = element_text(hjust = 0),
+    legend.position = "none",
+    panel.spacing.x = unit(1.2, "cm"))
 
 ```
 
 Manhattan received about 101,000 requests and had a median resolution time of 2.9 hours. Brooklyn received `r percent((31011/100745),2)` of Manhattan's call volume and its median resolution time was 0.3 of an hour less. The number of requests in Queens, the Bronx and Staten Island span a range of over 19.000 requests and yet their response times are almost the same. This observation opposes the assumption that call volume affects response time.
-
 
 #### Agencies Responding to Homeless Requests
 Given that the DHS is primarily responsible for supporting the homeless population, it is expected that they handle most homeless complaints in NYC. The graph below depicts what percentage of total requests the DHS responded to between 2020 and 2026.
@@ -476,9 +445,9 @@ dhs_yearly_share <- cleaned_311 |>
   group_by(year) |>
   summarise(
     total_all_requests = n(),
-    dhs_requests       = sum(agency == "DHS", na.rm = TRUE),
-    dhs_pct            = (dhs_requests / total_all_requests) * 100,
-    .groups            = "drop"
+    dhs_requests = sum(agency == "DHS", na.rm = TRUE),
+    dhs_pct = (dhs_requests/total_all_requests) * 100,
+    .groups = "drop"
   )
 
 ggplot(dhs_yearly_share, aes(x = year, y = dhs_pct)) +
@@ -487,10 +456,10 @@ ggplot(dhs_yearly_share, aes(x = year, y = dhs_pct)) +
   geom_point(color = viridisLite::mako(1, begin = 0.25), size = 3.2) +
   geom_text(
     aes(label = sprintf("%.1f%%", dhs_pct)),
-    vjust    = -1.1,
-    size     = 3.4,
+    vjust = -1.1,
+    size = 3.4,
     fontface = "bold",
-    color    = "#1f2937"
+    color = "#1f2937"
   ) +
   scale_x_continuous(
     breaks = dhs_yearly_share$year,
@@ -503,29 +472,27 @@ ggplot(dhs_yearly_share, aes(x = year, y = dhs_pct)) +
   ) +
   coord_cartesian(ylim = c(0, 105)) +
   labs(
-    title    = "DHS Share of Total NYC 311 Homeless Service Requests by Year",
+    title = "DHS Share of Total NYC 311 Homeless Service Requests by Year",
     subtitle = "Percentage of all homeless-related 311 requests routed to DHS (through Oct 15, 2026)",
-    x        = "Year",
-    y        = "DHS Share of All Requests",
+    x = "Year",
+    y = "DHS Share of All Requests",
     caption  = "Source: NYC Open Data (Homeless 311)"
   ) +
   theme_minimal(base_size = 12) +
   theme(
-    plot.title         = element_text(face = "bold", size = 13),
+    plot.title = element_text(face = "bold", size = 13),
     plot.title.position = "plot",
-    plot.caption       = element_text(hjust = 0),
+    plot.caption = element_text(hjust = 0),
     panel.grid.major.x = element_blank(),
-    panel.grid.minor   = element_blank()
+    panel.grid.minor = element_blank()
   )
 ```
-
 The DHS only began responding to 100% of homeless-related requests in 2022 (and into 2026). Upon further investigation, it was discovered that before 2022, the New York Police Department also responded to these requests. The distribution of request volume between these two agencies is outlined in the table below.
 
 ```{r}
 #| echo: true
 #| message: false
 #| warning: false
-
 
 cleaned_311 |>
   count(complaint_type, agency) |>
@@ -538,8 +505,8 @@ cleaned_311 |>
   gt() |>
   cols_label(
     complaint_type = "Complaint Type",
-    DHS            = "DHS Requests",
-    NYPD           = "NYPD Requests"
+    DHS = "DHS Requests",
+    NYPD = "NYPD Requests"
   ) |>
   fmt_number(columns = c(DHS, NYPD), decimals = 0) |>
   tab_header(
@@ -550,14 +517,14 @@ cleaned_311 |>
     source_note = "Source: NYC Open Data (Homeless 311)"
   ) |>
   tab_options(
-    table.width                       = pct(100),
-    heading.align                     = "left",
-    column_labels.font.weight         = "bold",
-    column_labels.border.top.width    = px(2),,
+    table.width = pct(100),
+    heading.align = "left",
+    column_labels.font.weight = "bold",
+    column_labels.border.top.width = px(2),,
     column_labels.border.bottom.width = px(1.5),
-    data_row.padding                  = px(8)
-  )
+    data_row.padding = px(8))
 ```
+
 In the past six years, the DHS has responded to 148,410 requests while the NYPD responded to about 15,600. Of course, knowing that the NYPD no longer responds to homeless-related requests explains this low count. It is interesting that according to this data, the DHS is not responding to homeless street conditions and encampment requests (which are interchangeable). This may however, just reflect a change in reporting policy where encampment calls are also considered homeless person assistance.
 
 ## Visualizing Response Time Using Spatial Data
@@ -668,7 +635,6 @@ Median resolution times seem to be higher on borough borders. In Queens, zip cod
 The Bronx and Manhattan tell a different story. In the Bronx, there is no central focus as to to which areas have the highest resolve hours. For Manhattan, there is also a scatter of resolve time though interestingly enough, zip codes closest to drop-in centers have the most significant median resolve hours. For example, zip code 10036, which is the Times Square area has a drop-in center nearby but still has a median resolve time of 4.78 hours at 8,749 requests.\
 \
 These observations raise the following questions:
-
 1. Does distance the nearest drop in center affect response time?
 2. Do higher call volumes lead to higher response time?
 
@@ -765,8 +731,7 @@ girafe(
   )
 )
 ```
-Most sectors seem to resolve complaints in 1-2 hours. However, areas with noticeably higher resolve hours, sy=uch as zip code 10475, Co-op City in the Bronx, has multiple overlapping NYPD sectors. This implies that higher resolution time may have been due to diffusion of responsibility. If a complaint is being recevied in an area 
-
+Most sectors seem to resolve complaints in 1-2 hours. However, areas with noticeably higher resolve hours, such as zip code 10475, Co-op City in the Bronx, has multiple overlapping NYPD sectors. This implies that higher resolution time may have been due to diffusion of responsibility. If a complaint is being received in an area where multiple NYPD units have authority, collaboration and call routing may increase total resolve time.
 
 ## Statistical Checks
 ```{r}
@@ -786,7 +751,6 @@ dhs_stats <- map_dhs |>
   ) |>
   st_drop_geometry()
 
-# 2. Render 2-mile proximity comparison table
 dhs_stats |>
   mutate(proximity = ifelse(nearest_miles <= 2, "Within 2 miles", "Over 2 miles")) |>
   group_by(proximity) |>
@@ -830,18 +794,12 @@ dhs_stats |>
 test_dist <- cor.test(dhs_stats$nearest_miles, dhs_stats$median_hrs, method = "spearman", exact = FALSE)
 test_vol  <- cor.test(dhs_stats$total_requests, dhs_stats$median_hrs, method = "spearman", exact = FALSE)
 
-
-# 2. Combine test results into a clean summary tibble
 cor_summary <- tibble(
   Predictor = c(
     "Distance to Nearest Drop-In Center (miles)",
     "ZIP Code DHS Request Volume"
   ),
   Outcome   = "Median Resolution Time (hours)",
-  n_zips    = c(
-    sum(complete.cases(dhs_stats$nearest_miles, dhs_stats$median_hrs)),
-    sum(complete.cases(dhs_stats$total_requests, dhs_stats$median_hrs))
-  ),
   rho       = c(test_dist$estimate, test_vol$estimate),
   p_val     = c(test_dist$p.value, test_vol$p.value)
 ) |>
@@ -854,21 +812,19 @@ cor_summary <- tibble(
     )
   )
 
-# 3. Render plain full-width gt table
 cor_summary |>
-  select(Predictor, Outcome, n_zips, rho, p_formatted, Direction) |>
+  select(Predictor, Outcome, rho, p_formatted, Direction) |>
   gt() |>
   cols_label(
     Predictor   = "Spatial / Demand Predictor",
     Outcome     = "Outcome",
-    n_zips      = "ZIP Codes (n)",
     rho         = "Spearman's ρ",
     p_formatted = "p-value",
     Direction   = "Interpretation"
   ) |>
   fmt_number(columns = rho, decimals = 3) |>
   cols_align(align = "left", columns = c(Predictor, Outcome, Direction)) |>
-  cols_align(align = "right", columns = c(n_zips, rho, p_formatted)) |>
+  cols_align(align = "right", columns = c(rho, p_formatted)) |>
   tab_header(
     title    = md("**Spatial & Demand Drivers of DHS Response Time**"),
     subtitle = "Spearman rank correlation across NYC ZIP codes"
