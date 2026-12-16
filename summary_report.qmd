@@ -38,14 +38,13 @@ Using historical and current data from the NYC Department of Homeless Services (
 \
 Between 2013 and 2026, the average daily shelter population increased by approximately 65.7%, growing from 50,717 to 84,019 individuals. Although the population declined following 2018 and reached its lowest annual average in 2021, it increased sharply after 2022, reaching a peak of approximately 87,105 individuals in 2024.\
 
-INSERT PICTURE
+![NYC Shelter Population](summary_report_images/1.NYCShelterPopulation.png)
 
 Individuals in families with children consistently represented the largest shelter population group, experiencing a 44.4% increase over the period examined. However, single adults experienced the greatest percentage growth at approximately 160%, followed by individuals in adult families, whose population increased by 27%.\
 \
 The composition of the shelter population also changed significantly. Single adults increased from 19.6% to 30.8% of the overall population, while the share of individuals in families with children decreased from 72.6% to 63.3%. Although families with children remain the largest group, these findings highlight the growing demand for resources tailored to single adults.\
 
-INSERT PICTURE
-
+![Changing Composition of NYC Shelter Population](summary_report_images/2.Changing Composition of NYCShelter Population.png)
 
 Several limitations should be considered, including 63 missing reporting dates, two minor reporting inconsistencies, partial calendar years in 2013 and 2026, and the exclusion of unsheltered individuals.\
 \
@@ -63,11 +62,11 @@ As a team, we planned to compare each community district's share of homeless res
 \
 According to my findings, of the 59 community districts, 28 are exporters, 17 are absorbers and 24 are balanced such as, Highbridge and East New York are the largest exporters. Jamaica is the largest absorber, also sheltering about 10% of the city’s shelter population. However, only 3.8% of residents came from there. Astoria and Jackson Heights absorb way more than they send.
 
-INSERT PICTURE
+![Where NYC Sends People into Shelters vs Where it Houses Them](summary_report_images/Where NYC sends people into shelter vs where it houses them.png)
 
 At the borough level, this picture has changed over the years because of several reasons. In 2018, the Bronx sheltered the most people out of all the other boroughs. Since 2023, this has changed, Queens has sheltered more people than any other borough and today it holds 29% of sheltered residents while accounting for only 14% of prior addresses. I found that much of this is depending on hotels in Jamaica, Astoria and Midtown areas. Almost 70% of shelter residents stay in commercial hotels in these areas.
 
-INSERT PICTURE
+![People sheltered in each borough by year](summary_report_images/People sheltered in each borough by year.png)
 
 On the other hand, during my research I faced several limitations, including that only about half of prior addresses could be matched to a district. So, that data counts people sheltered rather than counting bed numbers, and that data only includes through 2026 September.\
 \
@@ -86,11 +85,11 @@ We want to get an idea of where the problem of homelessness in NYC is concentrat
 \
 In order to better understand potential challenges that might face hotspots let us first take a look at the common resolution of such tickets: 
 
-INSERT PICTURE
+![Request Outcome Plot](summary_report_images/Request Outcome Plot.png)
 
 We find that for all the top 10 neighborhoods with the most homeless individuals, when outreach teams set out to assist them they were unable to locate these individuals. We also see that there is a high proportion of cases where assistance was just not accepted. By taking a deeper look into the resolution notes and details of where these sightings had occurred we form the table below:
 
-INSERT PICTURE
+![Profile of Top 10 Neighborhoods](summary_report_images/Profile of Top 10 Neighborhoods.png)
 
 Based on the table with further details of location and resolution notes across hotspots, we find that the following challenges are fasted by each:\
 
