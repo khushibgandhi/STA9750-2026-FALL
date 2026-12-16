@@ -1,7 +1,6 @@
 ---
 title: "NYC Homelessness & Resource Utilization"
 subtitle: "Summary Report"
-author: "Khushi Gandhi, Haley Valentin, Zhenfang Liu, Naim Yilmaz, Saadman Rami Khan, Raymond Jiang"
 format:
   html:
     toc: true
@@ -97,6 +96,7 @@ Based on the table with further details of location and resolution notes across 
 - **Midtown-resource constrained**: Midtown has the highest homeless individual sightings within the street along with the lowest referral to NYPD and highest median hours to close issues. This indicates that there is likely an outreach limitation to fulfill requests within reasonable time and enough NYPD referrals to be made compared to the number of homeless individual(s) on the streets. 
 - **Unmoving hotspots**: Civic Center and Lincoln Square are the neighborhoods with the highest rejection of assistance from homeless individual(s). More specialized services may be required for individuals in these areas to ensure they are willing to take shelter. 
 
+**Individual Technical Report**: [An Analysis on NYC Homelessness Hotspots and their Different Challenges](https://rami812.github.io/STA9750-2026-FALL/individual_report.html)
 
 ###  Housing Pressure
 
@@ -118,7 +118,7 @@ For the group’s question about whether resources match local needs, these resu
 **Individual Technical Report**: [Rent Burden and Shelter Association in New York City](https://liuzhenfang689-sys.github.io/STA9750-2026-FALL/individual_report.html)
 
 
-###  Housing Pressure
+###  Resource Demand
 
 > **Question 5**: How well are street-level homelessness resources meeting demand across boroughs?
 >
@@ -130,5 +130,3 @@ For the group’s question about whether resources match local needs, these resu
 > **Question 6**: Do colder temperatures lead to increases in shelter use or 311 homeless-service requests?
 >
 > **Author**: Raymond Jiang
-
-
