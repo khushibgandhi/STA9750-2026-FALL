@@ -1,6 +1,6 @@
 ---
-title: "How well are street-level resources meeting demand?"
-subtitle: "part of larger report on nyc homelessness"
+title: "Street-Level Resources vs. Demand for NYC Homeless Populations"
+subtitle: "How well are street-level resources meeting demand?"
 author: Khushi Gandhi
 format:
   html:
@@ -28,7 +28,6 @@ While the overarching question address both changes in the unsheltered populatio
 #| warning: false
 
 library(tidyverse)
-library(tidycensus)
 library(dplyr)
 library(stringr)
 library(httr2)
@@ -734,6 +733,10 @@ girafe(
 Most sectors seem to resolve complaints in 1-2 hours. However, areas with noticeably higher resolve hours, such as zip code 10475, Co-op City in the Bronx, has multiple overlapping NYPD sectors. This implies that higher resolution time may have been due to diffusion of responsibility. If a complaint is being received in an area where multiple NYPD units have authority, collaboration and call routing may increase total resolve time.
 
 ## Statistical Checks
+To understand whether distance to the nearest drop-in center or call request volume have any effect on the median resolution time, two correlation tests were conducted, and both of them yielded unsatisfactory results.
+
+Before analyzing the results however, the table below was constrc
+
 ```{r}
 #| echo: true
 #| message: false
@@ -839,6 +842,9 @@ cor_summary |>
     data_row.padding          = px(8))
 
 ```
+According to the first test, distance to the nearest drop-in center is negatively associated with median resolution time, meaning that farther locations actually have a shorter resolution time. The second test had no significant result either, concluding that there was no statistical relationship between DHS request volume and resolve hours.
+
+This is an interesting outcome, and it prompts us to question whether resource availability is the issue or its allocation. It seems that neither distance or request volume have the expected effect on resolve hours. Perhaps some other environmental factors are affecting the DHS’s ability to quickly respond to these requests and further investigation is necessary.
 
 
 
