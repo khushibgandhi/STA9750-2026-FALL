@@ -6,6 +6,12 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="author" content="Khushi Gandhi">
+<meta name="author" content="Raymond Jiang">
+<meta name="author" content="Saadman Rami Khan">
+<meta name="author" content="Zhenfang Liu">
+<meta name="author" content="Haley Valentin">
+<meta name="author" content="Naim Yilmaz">
 
 <title>NYC Homelessness &amp; Resource Utilization – STA 9750 Submission Material</title>
 <style>
@@ -102,45 +108,20 @@ ul.task-list li input[type="checkbox"] {
    
   <ul>
   <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a>
-  <ul>
+  <ul class="collapse">
   <li><a href="#motivation-and-context" id="toc-motivation-and-context" class="nav-link" data-scroll-target="#motivation-and-context">Motivation and Context</a></li>
   <li><a href="#prior-work" id="toc-prior-work" class="nav-link" data-scroll-target="#prior-work">Prior Work</a></li>
   <li><a href="#overarching-question-and-specific-topics" id="toc-overarching-question-and-specific-topics" class="nav-link" data-scroll-target="#overarching-question-and-specific-topics">Overarching Question and Specific Topics</a></li>
-  <li><a href="#data-sources-and-evaluations" id="toc-data-sources-and-evaluations" class="nav-link" data-scroll-target="#data-sources-and-evaluations">Data Sources and Evaluations</a>
-  <ul class="collapse">
-  <li><a href="#nyc-department-of-homeless-services-dhs-daily-report" id="toc-nyc-department-of-homeless-services-dhs-daily-report" class="nav-link" data-scroll-target="#nyc-department-of-homeless-services-dhs-daily-report">NYC Department of Homeless Services (DHS) Daily Report</a></li>
-  <li><a href="#nyc-homeless-311" id="toc-nyc-homeless-311" class="nav-link" data-scroll-target="#nyc-homeless-311">NYC Homeless 311</a></li>
-  <li><a href="#housing-eviction-data-dhs-data" id="toc-housing-eviction-data-dhs-data" class="nav-link" data-scroll-target="#housing-eviction-data-dhs-data">Housing, Eviction Data &amp; DHS Data</a></li>
-  <li><a href="#noaa-weather-data" id="toc-noaa-weather-data" class="nav-link" data-scroll-target="#noaa-weather-data">NOAA Weather Data</a></li>
-  <li><a href="#housing-eviction-data-dhs-data-1" id="toc-housing-eviction-data-dhs-data-1" class="nav-link" data-scroll-target="#housing-eviction-data-dhs-data-1">Housing, Eviction Data &amp; DHS Data</a></li>
-  </ul></li>
+  <li><a href="#data-sources-and-evaluations" id="toc-data-sources-and-evaluations" class="nav-link" data-scroll-target="#data-sources-and-evaluations">Data Sources and Evaluations</a></li>
   </ul></li>
   <li><a href="#specific-questions" id="toc-specific-questions" class="nav-link" data-scroll-target="#specific-questions">Specific Questions</a>
-  <ul>
-  <li><a href="#population-trends" id="toc-population-trends" class="nav-link" data-scroll-target="#population-trends">Population Trends</a>
   <ul class="collapse">
-  <li><a href="#how-has-the-size-and-makeup-of-the-shelter-population-changed-since-2013" id="toc-how-has-the-size-and-makeup-of-the-shelter-population-changed-since-2013" class="nav-link" data-scroll-target="#how-has-the-size-and-makeup-of-the-shelter-population-changed-since-2013">How has the size and makeup of the shelter population changed since 2013?</a></li>
-  </ul></li>
-  <li><a href="#geographic-differences" id="toc-geographic-differences" class="nav-link" data-scroll-target="#geographic-differences">Geographic Differences</a>
-  <ul class="collapse">
-  <li><a href="#where-do-homeless-households-come-from-and-where-are-they-ultimately-sheltered" id="toc-where-do-homeless-households-come-from-and-where-are-they-ultimately-sheltered" class="nav-link" data-scroll-target="#where-do-homeless-households-come-from-and-where-are-they-ultimately-sheltered">Where do homeless households come from, and where are they ultimately sheltered?</a></li>
-  </ul></li>
-  <li><a href="#hubspot-challenges" id="toc-hubspot-challenges" class="nav-link" data-scroll-target="#hubspot-challenges">Hubspot Challenges</a>
-  <ul class="collapse">
-  <li><a href="#where-are-the-different-hubspots-for-homelessness-and-are-there-different-challenges-for-them" id="toc-where-are-the-different-hubspots-for-homelessness-and-are-there-different-challenges-for-them" class="nav-link" data-scroll-target="#where-are-the-different-hubspots-for-homelessness-and-are-there-different-challenges-for-them">Where are the different hubspots for homelessness and are there different challenges for them?</a></li>
-  </ul></li>
-  <li><a href="#housing-pressure" id="toc-housing-pressure" class="nav-link" data-scroll-target="#housing-pressure">Housing Pressure</a>
-  <ul class="collapse">
-  <li><a href="#how-are-rent-burden-and-eviction-activity-associated-with-shelter-associated-individuals-across-nyc" id="toc-how-are-rent-burden-and-eviction-activity-associated-with-shelter-associated-individuals-across-nyc" class="nav-link" data-scroll-target="#how-are-rent-burden-and-eviction-activity-associated-with-shelter-associated-individuals-across-nyc">How are rent burden and eviction activity associated with shelter-associated individuals across NYC?</a></li>
-  </ul></li>
-  <li><a href="#resource-demand" id="toc-resource-demand" class="nav-link" data-scroll-target="#resource-demand">Resource Demand</a>
-  <ul class="collapse">
-  <li><a href="#how-well-are-street-level-homelessness-resources-meeting-demand-across-boroughs" id="toc-how-well-are-street-level-homelessness-resources-meeting-demand-across-boroughs" class="nav-link" data-scroll-target="#how-well-are-street-level-homelessness-resources-meeting-demand-across-boroughs">How well are street-level homelessness resources meeting demand across boroughs?</a></li>
-  </ul></li>
-  <li><a href="#weatherseason-change" id="toc-weatherseason-change" class="nav-link" data-scroll-target="#weatherseason-change">Weather/Season Change</a>
-  <ul class="collapse">
-  <li><a href="#do-colder-temperatures-lead-to-increases-in-shelter-use-or-311-homeless-service-requests" id="toc-do-colder-temperatures-lead-to-increases-in-shelter-use-or-311-homeless-service-requests" class="nav-link" data-scroll-target="#do-colder-temperatures-lead-to-increases-in-shelter-use-or-311-homeless-service-requests">Do colder temperatures lead to increases in shelter use or 311 homeless-service requests?</a></li>
-  </ul></li>
+  <li><a href="#population-trends" id="toc-population-trends" class="nav-link" data-scroll-target="#population-trends">Population Trends</a></li>
+  <li><a href="#geographic-differences" id="toc-geographic-differences" class="nav-link" data-scroll-target="#geographic-differences">Geographic Differences</a></li>
+  <li><a href="#hubspot-challenges" id="toc-hubspot-challenges" class="nav-link" data-scroll-target="#hubspot-challenges">Hubspot Challenges</a></li>
+  <li><a href="#housing-pressure" id="toc-housing-pressure" class="nav-link" data-scroll-target="#housing-pressure">Housing Pressure</a></li>
+  <li><a href="#resource-demand" id="toc-resource-demand" class="nav-link" data-scroll-target="#resource-demand">Resource Demand</a></li>
+  <li><a href="#weatherseason-change" id="toc-weatherseason-change" class="nav-link" data-scroll-target="#weatherseason-change">Weather/Season Change</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -162,6 +143,17 @@ ul.task-list li input[type="checkbox"] {
 
 <div class="quarto-title-meta">
 
+    <div>
+    <div class="quarto-title-meta-heading">Authors</div>
+    <div class="quarto-title-meta-contents">
+             <p>Khushi Gandhi </p>
+             <p>Raymond Jiang </p>
+             <p>Saadman Rami Khan </p>
+             <p>Zhenfang Liu </p>
+             <p>Haley Valentin </p>
+             <p>Naim Yilmaz </p>
+          </div>
+  </div>
     
   
     
@@ -200,9 +192,8 @@ January 2025</p>
 </section>
 <section id="overarching-question-and-specific-topics" class="level3">
 <h3 class="anchored" data-anchor-id="overarching-question-and-specific-topics">Overarching Question and Specific Topics</h3>
-<blockquote class="blockquote">
-<p>How has NYC’s homeless population changed over the past decade, and have the city’s shelter and support resources kept pace with that change across neighborhoods?</p>
-</blockquote>
+<section id="how-has-nycs-homeless-population-changed-over-the-past-decade-and-have-the-citys-shelter-and-support-resources-kept-pace-with-that-change-across-neighborhoods" class="level4">
+<h4 class="anchored" data-anchor-id="how-has-nycs-homeless-population-changed-over-the-past-decade-and-have-the-citys-shelter-and-support-resources-kept-pace-with-that-change-across-neighborhoods">How has NYC’s homeless population changed over the past decade, and have the city’s shelter and support resources kept pace with that change across neighborhoods?</h4>
 <p>To answer this question, we identified six main areas of concern, each of which are reported on as their own question.<br>
 </p>
 <ul>
@@ -213,6 +204,7 @@ January 2025</p>
 <li>Street-level resources vs demand</li>
 <li>Temperature impacts on homelessness</li>
 </ul>
+</section>
 </section>
 <section id="data-sources-and-evaluations" class="level3">
 <h3 class="anchored" data-anchor-id="data-sources-and-evaluations">Data Sources and Evaluations</h3>
@@ -353,10 +345,23 @@ In order to better understand potential challenges that might face hotspots let 
 <h4 class="anchored" data-anchor-id="how-are-rent-burden-and-eviction-activity-associated-with-shelter-associated-individuals-across-nyc">How are rent burden and eviction activity associated with shelter-associated individuals across NYC?</h4>
 <p>We wanted to see whether boroughs where more renters struggled with housing costs also had more people in shelter with a prior address in that borough. We used 2025 Census estimates to measure the share of renter households spending at least 30% or 50% of their income on rent. We then used NYC Department of Homeless Services records from June through December 2025 to calculate an average monthly count for each borough. Since the boroughs have different population sizes, we compared those counts per 1,000 residents.<br>
 </p>
-<p>INSERT PICTURE</p>
-<p>The Bronx had the highest share of renters spending at least 30% of their income on rent (62%) and the highest average shelter count tied to prior addresses (13.9 per 1,000 residents). Across all five boroughs, both rent burden measures showed a positive relationship with the population-adjusted shelter count. The pattern varied across boroughs. For example, Staten Island had a higher share of rent-burdened households than Manhattan, while Manhattan had more shelter-associated individuals per 1,000 residents. When we excluded the Bronx, the relationship for the 30% threshold changed from positive to negative. That showed how much the overall result depended on the Bronx.</p>
-<p>INSERT PICTURE</p>
-<p>We also looked at the seven months separately to see whether a few unusually high months explained the Bronx’s average. The Bronx ranked highest in all seven months, and Manhattan ranked second each month. The gap between them stayed visible throughout the period. That gave us a clear picture of where high shelter-associated counts persisted during the months we studied. For the group’s question about whether resources match local needs, these results point to the Bronx as a place to look more closely. A next step would be to check whether high rent burden and high shelter-associated counts are concentrated in particular community districts, then compare those areas with where housing support is available. The shelter records group people by prior address. Evaluating shelter capacity would also require knowing where people are staying and how much space is available at those facilities.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="summary_report_images/fig-monthly-1.png" class="img-fluid figure-img"></p>
+<figcaption>Monthly Shelter Association by Borough</figcaption>
+</figure>
+</div>
+<p>The Bronx had the highest share of renters spending at least 30% of their income on rent (62%) and the highest average shelter count tied to prior addresses (13.9 per 1,000 residents). Across all five boroughs, both rent burden measures showed a positive relationship with the population-adjusted shelter count. The pattern varied across boroughs. For example, Staten Island had a higher share of rent-burdened households than Manhattan, while Manhattan had more shelter-associated individuals per 1,000 residents. When we excluded the Bronx, the relationship for the 30% threshold changed from positive to negative. That showed how much the overall result depended on the Bronx.<br>
+</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="summary_report_images/fig-boroughs-1.png" class="img-fluid figure-img"></p>
+<figcaption>Rent Burdened Boroughs</figcaption>
+</figure>
+</div>
+<p>We also looked at the seven months separately to see whether a few unusually high months explained the Bronx’s average. The Bronx ranked highest in all seven months, and Manhattan ranked second each month. The gap between them stayed visible throughout the period. That gave us a clear picture of where high shelter-associated counts persisted during the months we studied.<br>
+<br>
+For the group’s question about whether resources match local needs, these results point to the Bronx as a place to look more closely. A next step would be to check whether high rent burden and high shelter-associated counts are concentrated in particular community districts, then compare those areas with where housing support is available. The shelter records group people by prior address. Evaluating shelter capacity would also require knowing where people are staying and how much space is available at those facilities.</p>
 <p><strong>Individual Technical Report</strong>: <a href="https://liuzhenfang689-sys.github.io/STA9750-2026-FALL/individual_report.html">Rent Burden and Shelter Association in New York City</a></p>
 </section>
 </section>
@@ -364,6 +369,41 @@ In order to better understand potential challenges that might face hotspots let 
 <h3 class="anchored" data-anchor-id="resource-demand">Resource Demand</h3>
 <section id="how-well-are-street-level-homelessness-resources-meeting-demand-across-boroughs" class="level4">
 <h4 class="anchored" data-anchor-id="how-well-are-street-level-homelessness-resources-meeting-demand-across-boroughs">How well are street-level homelessness resources meeting demand across boroughs?</h4>
+<p>By observing resolution times across different boroughs and complaint types, and comparing this with the locations of drop-in centers, this question will attempt to answer whether NYC resources are responding well to the increase in the homeless population.<br>
+</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="summary_report_images/demandresponse.png" class="img-fluid figure-img"></p>
+<figcaption>Demand vs.&nbsp;Response Speed by Borough</figcaption>
+</figure>
+</div>
+<p>Manhattan received about 101,000 requests and had a median resolution time of 2.9 hours. Brooklyn received 30% of Manhattan’s call volume and its median resolution time was 0.3 of an hour less. The number of requests in Queens, the Bronx and Staten Island span a range of over 19.000 requests and yet their response times are almost the same. This observation opposes the assumption that call volume affects response time.<br>
+</p>
+<p>A distribution of median response times was charted on the map below where the white borders represent zip codes and the red squares represent the nearest drop-in center.<br>
+</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="summary_report_images/diagram.png" class="img-fluid figure-img"></p>
+<figcaption>311 Response Speed vs.&nbsp;Drop-in Center Locations</figcaption>
+</figure>
+</div>
+<p>Median resolution times seem to be higher on borough borders. In Queens, zip codes 11426 and 11001, Bellerose and Floral Park respectively, have the highest resolve hours. In Brooklyn, it is zip code 11228, Dyker Heights and 10309, which is multiple neighborhoods, in Staten Island. Given these zip codes are relatively far from their nearest drop-in centers, the assumption that resolution time and distance to the nearest center are related seems plausible.<br>
+</p>
+<p>The Bronx and Manhattan tell a different story. In the Bronx, there is no central focus as to to which areas have the highest resolve hours. For Manhattan, there is also a scatter of resolve time though interestingly enough, zip codes closest to drop-in centers have the most significant median resolve hours. For example, zip code 10036, which is the Times Square area has a drop-in center nearby but still has a median resolve time of 4.78 hours at 8,749 requests.<br>
+</p>
+<p>To understand whether distance to the nearest drop-in center or call request volume have any effect on the median resolution time, two correlation tests were conducted, and both of them yielded unsatisfactory results.<br>
+</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="summary_report_images/Rplot.png" class="img-fluid figure-img"></p>
+<figcaption>Spatial and Demand Drivers of DHS Response Time</figcaption>
+</figure>
+</div>
+<p>According to the first test, distance to the nearest drop-in center is negatively associated with median resolution time, meaning that farther locations actually have a shorter resolution time. The second test had no significant result either, concluding that there was no statistical relationship between DHS request volume and resolve hours.<br>
+</p>
+<p>This is an interesting outcome, and it prompts us to question whether resource availability is the issue or its allocation. It seems that neither distance or request volume have the expected effect on resolve hours. Perhaps some other environmental factors are affecting the DHS’s ability to quickly respond to these requests and further investigation is necessary.<br>
+</p>
+<p><strong>Individual Technical Report</strong>: <a href="https://khushibgandhi.github.io/STA9750-2026-FALL/individual_report">Street-Level Resources vs.&nbsp;Demand for NYC Homeless Populations</a></p>
 </section>
 </section>
 <section id="weatherseason-change" class="level3">
