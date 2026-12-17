@@ -374,6 +374,9 @@ It is possible that volume could affect response speed by borough. However, the 
 #| message: false
 #| warning: false
 
+# 1) Summarize total requests and median resolution hours by borough
+# 2) Reshape the summary table into long format so both can be plotted side-by-side
+
 summary_boro <- cleaned_311 |>
   group_by(borough) |>
   summarise(requests = n(), median_hrs = median(resolve_hrs, na.rm = TRUE), .groups = "drop")
@@ -405,7 +408,7 @@ ggplot(long_boro, aes(x = value, y = reorder(borough, value), fill = metric_2)) 
   )) +
   labs(
     title = "Demand vs. Response Speed by Borough",
-    subtitle = "Comparison of 311 request volume and median respomse time across NYC boroughs",
+    subtitle = "Comparison of 311 request volume and median response time across NYC boroughs",
     x = NULL,
     y = NULL,
     caption  = "Source: NYC Open Data (Homeless 311)"
@@ -435,15 +438,8 @@ Given that the DHS is primarily responsible for supporting the homeless populati
 #| message: false
 #| warning: false
 
-dhs_yearly_share <- cleaned_311 |>
-  mutate(year = year(created_date)) |>
-  group_by(year) |>
-  summarise(
-    total_all_requests = n(),
-    dhs_requests = sum(agency == "DHS", na.rm = TRUE),
-    dhs_pct = (dhs_requests/total_all_requests) * 100,
-    .groups = "drop"
-  )
+# 1) Group cleaned 311 requests by year to calculate the percentage of all homeless-related calls routed to DHS
+# 2) Plot the yearly DHS share as a line chart
 
 dhs_yearly_share <- cleaned_311 |>
   mutate(year = year(created_date)) |>
@@ -539,7 +535,10 @@ A distribution of median response times was charted on the map below where the w
 #| echo: true
 #| message: false
 #| warning: false
+#| 
 
+# 1) Filter DHS requests with non-empty ZIP codes and convert ZIPs to character strings so they join cleanly
+# 2) Summarize total requests and median resolution hours per ZIP
 zip_dhs <- cleaned_311 |>
   filter(agency == "DHS") |>
   mutate(incident_zip = as.character(incident_zip)) |>
@@ -555,20 +554,14 @@ map_dhs <- nyc_zip |>
   mutate(zcta5 = as.character(zcta5)) |>
   left_join(zip_dhs, by = c("zcta5" = "incident_zip"))
 
-centers_sf_dhs <- dhs_drop_in |>
-  st_as_sf(coords = c("Longitude", "Latitude"), crs = 4326) |>
-  st_transform(st_crs(map_dhs))
-
 map_dhs_int <- map_dhs |>
-  mutate(
-    tooltip_txt = sprintf(
+  mutate(tooltip_txt = sprintf(
       "<b>ZIP Code:</b> %s<br><b>Median Resolution:</b> %s<br><b>DHS Requests:</b> %s",
       zcta5,
       ifelse(is.na(median_hrs), "No data", sprintf("%.2f hrs", median_hrs)),
-      ifelse(is.na(total_requests), "0", comma(total_requests))
-    )
-  )
+      ifelse(is.na(total_requests), "0", comma(total_requests))))
 
+# 3) Turn drop-in center coordinates into GPS points (crs:4326) and match them to the ZIP map so the points line up accurately
 centers_sf_int <- dhs_drop_in |>
   st_as_sf(coords = c("Longitude", "Latitude"), crs = 4326) |>
   st_transform(st_crs(map_dhs)) |>
@@ -579,6 +572,7 @@ centers_sf_int <- dhs_drop_in |>
     )
   )
 
+# 4) Render as an interactive map
 p_dhs <- ggplot() +
   geom_sf_interactive(
     data = map_dhs_int,
@@ -653,6 +647,7 @@ While it has been determined that the NYPD is no longer responding to homeless-r
 #| message: false
 #| warning: false
 
+# 1) Filter NYPD requests non-empty ZIP codes and convert ZIPs to character strings so they join cleanly, then summarize total requests and median resolution hours per ZIP
 zip_NYPD <- cleaned_311 |>
   filter(agency == "NYPD") |>
   mutate(incident_zip = as.character(incident_zip)) |>
@@ -661,9 +656,9 @@ zip_NYPD <- cleaned_311 |>
   summarise(
     total_requests = n(),
     median_hrs = median(resolve_hrs, na.rm = TRUE),
-    .groups = "drop"
-  )
+    .groups = "drop")
 
+# 2) Left-join the NYPD summary table onto the NYC ZIP shapefile so every ZIP polygon stays on the map, even those with zero requests
 map_nypd <- nyc_zip |>
   mutate(zcta5 = as.character(zcta5)) |>
   left_join(zip_NYPD, by = c("zcta5" = "incident_zip"))
@@ -679,10 +674,9 @@ map_nypd_int <- map_nypd |>
       zcta5,
       ifelse(is.na(median_hrs), "No data", sprintf("%.2f hrs", median_hrs)),
       ifelse(is.na(total_requests), "0", comma(total_requests)),
-      n_sectors
-    )
-  )
+      n_sectors))
 
+# 3) Render as an interactive map
 p_nypd <- ggplot() +
   geom_sf_interactive(
     data = map_nypd_int,
@@ -735,47 +729,47 @@ girafe(
   options = list(
     opts_hover(css = "stroke:#111827;stroke-width:1.5px;cursor:pointer;"),
     opts_zoom(min = 1, max = 5),
-    opts_toolbar(saveaspng = TRUE)
-  )
-)
+    opts_toolbar(saveaspng = TRUE)))
 ```
 Most sectors seem to resolve complaints in 1-2 hours. However, areas with noticeably higher resolve hours, such as zip code 10475, Co-op City in the Bronx, has multiple overlapping NYPD sectors. This implies that higher resolution time may have been due to diffusion of responsibility. If a complaint is being received in an area where multiple NYPD units have authority, collaboration and call routing may increase total resolve time.
 
 ## Statistical Checks
-To understand whether distance to the nearest drop-in center or call request volume have any effect on the median resolution time, two correlation tests were conducted, and both of them yielded unsatisfactory results.
-
-Before analyzing the results however, the table below was constrc
+Two Spearman correlation tests were conducted to uncover any relation between distance to the nearest drop-in center or call request volume against median resolution time. Before viewing these results, it may be beneficial to get a general understanding of what the relation between distance and resolution time is. The table below describes DHS response speed by drop-in center proximity.
 
 ```{r}
 #| echo: true
 #| message: false
 #| warning: false
 
+# 1) Convert drop-in center coordinates into spatial GPS points (crs = 4326) so distances can be measured directly against the ZIP polygons
 centers_sf <- st_as_sf(dhs_drop_in, coords = c("Longitude", "Latitude"), crs = 4326)
 
+# 2) Filter out ZIP codes with missing median resolution times
+# 3) Find each ZIP code's geometric center, calculate the straight-line distance in meters to the nearest drop-in center, divide by 1609.34 to convert to miles
 dhs_stats <- map_dhs |>
   filter(!is.na(median_hrs)) |>
   st_transform(4326) |>
   st_make_valid() |>
   mutate(
-    centroid      = st_centroid(geometry),
-    nearest_miles = apply(st_distance(centroid, centers_sf), 1, min) / 1609.34
+    centroid = st_centroid(geometry),
+    nearest_miles = apply(st_distance(centroid, centers_sf), 1, min)/1609.34 # convert to miles
   ) |>
   st_drop_geometry()
 
+# 4) Group ZIP codes into "Within 2 miles" vs. "Over 2 miles" and summarize the ZIP count and median of ZIP-level median resolution hours
 dhs_stats |>
   mutate(proximity = ifelse(nearest_miles <= 2, "Within 2 miles", "Over 2 miles")) |>
   group_by(proximity) |>
   summarise(
-    zip_codes          = n(),
+    zip_codes = n(),
     median_resolve_hrs = round(median(median_hrs), 2),
-    .groups            = "drop"
+    .groups = "drop"
   ) |>
   arrange(desc(proximity)) |>
   gt() |>
   cols_label(
-    proximity          = "Distance to Nearest Center",
-    zip_codes          = "ZIP Codes",
+    proximity = "Distance to Nearest Center",
+    zip_codes = "ZIP Codes",
     median_resolve_hrs = "Median Resolution Time"
   ) |>
   fmt_number(columns = zip_codes, decimals = 0) |>
@@ -783,25 +777,29 @@ dhs_stats |>
   cols_align(align = "left", columns = proximity) |>
   cols_align(align = "right", columns = c(zip_codes, median_resolve_hrs)) |>
   tab_header(
-    title    = md("**DHS Response Speed by Drop-In Center Proximity**"),
+    title = md("**DHS Response Speed by Drop-In Center Proximity**"),
     subtitle = "Median 311 resolution time across NYC ZIP codes (ZCTAs)"
   ) |>
   tab_source_note(
-    source_note = "Source: NYC Open Data (311 Service Requests & DHS Drop-In Centers)"
+    source_note = "Source: NYC Open Data (Homeless 311 & DHS Drop-In Centers)"
   ) |>
   tab_options(
-    table.width               = pct(100),
-    heading.align             = "left",
+    table.width = pct(100),
+    heading.align = "left",
     column_labels.font.weight = "bold",
-    data_row.padding          = px(8)
+    data_row.padding = px(8)
   )
 ```
 
+To uncover the relation between distance and resolution time each zip code’s center was found and its distance to the nearest drop-in center was then calculated as a straight line. The median resolution time was lower for 131 zip codes whose centers were over two miles from the nearest drop-in center compared to zip code centers less than two miles,
 
 ```{r}
 #| echo: true
 #| message: false
 #| warning: false
+
+# 1) Run Spearman rank correlation tests (because the variables are skewed) between median resolution time and distance to the nearest drop-in center and ZIP request volume
+# 2) Store both results in a summary table with interpretations based on a 0.05 significance level
 
 test_dist <- cor.test(dhs_stats$nearest_miles, dhs_stats$median_hrs, method = "spearman", exact = FALSE)
 test_vol  <- cor.test(dhs_stats$total_requests, dhs_stats$median_hrs, method = "spearman", exact = FALSE)
@@ -809,30 +807,26 @@ test_vol  <- cor.test(dhs_stats$total_requests, dhs_stats$median_hrs, method = "
 cor_summary <- tibble(
   Predictor = c(
     "Distance to Nearest Drop-In Center (miles)",
-    "ZIP Code DHS Request Volume"
-  ),
-  Outcome   = "Median Resolution Time (hours)",
-  rho       = c(test_dist$estimate, test_vol$estimate),
-  p_val     = c(test_dist$p.value, test_vol$p.value)
-) |>
+    "ZIP Code DHS Request Volume"),
+  Outcome = "Median Resolution Time (hours)",
+  rho = c(test_dist$estimate, test_vol$estimate),
+  p_val = c(test_dist$p.value, test_vol$p.value)) |>
   mutate(
     p_formatted = ifelse(p_val < 0.001, "< 0.001", sprintf("%.3f", p_val)),
-    Direction   = case_when(
+    Direction = case_when(
       p_val >= 0.05 ~ "No statistically significant relationship",
-      rho > 0       ~ "Significant positive association",
-      TRUE          ~ "Significant negative association"
-    )
-  )
+      rho > 0  ~ "Significant positive association",
+      TRUE  ~ "Significant negative association"))
 
 cor_summary |>
   select(Predictor, Outcome, rho, p_formatted, Direction) |>
   gt() |>
   cols_label(
-    Predictor   = "Spatial / Demand Predictor",
-    Outcome     = "Outcome",
-    rho         = "Spearman's ρ",
+    Predictor = "Spatial/Demand Predictor",
+    Outcome = "Outcome",
+    rho = "Spearman's ρ",
     p_formatted = "p-value",
-    Direction   = "Interpretation"
+    Direction = "Interpretation"
   ) |>
   fmt_number(columns = rho, decimals = 3) |>
   cols_align(align = "left", columns = c(Predictor, Outcome, Direction)) |>
@@ -845,18 +839,23 @@ cor_summary |>
     source_note = "Source: NYC Open Data (Homeless 311 & DHS Drop-In Centers)"
   ) |>
   tab_options(
-    table.width               = pct(100),
-    heading.align             = "left",
+    table.width = pct(100),
+    heading.align = "left",
     column_labels.font.weight = "bold",
-    data_row.padding          = px(8))
+    data_row.padding = px(8))
 
 ```
-According to the first test, distance to the nearest drop-in center is negatively associated with median resolution time, meaning that farther locations actually have a shorter resolution time. The second test had no significant result either, concluding that there was no statistical relationship between DHS request volume and resolve hours.
+As per the first test, distance to the nearest drop-in center is negatively associated with median resolution time. This supports the observation from the previous table, meaning that calls in farther locations are responded to quicker. The second also shows no promising results, implying that call volume and response tim have no statistically significant relationship.
 
-This is an interesting outcome, and it prompts us to question whether resource availability is the issue or its allocation. It seems that neither distance or request volume have the expected effect on resolve hours. Perhaps some other environmental factors are affecting the DHS’s ability to quickly respond to these requests and further investigation is necessary.
+Neither distance or request volume have the expected effect on resolve hours. The availibity of resources may not be the issue, rather its allocation. It is also possible that other environmental factors are affecting the DHS’s ability to quickly respond to these requests and further investigation is necessary.
 
 ## Limitations
 
 
 
 
+::: {.callout-note title="AI Usage Statement" collapse="true"}
+
+Gemini was used to help write the code in this project, but all non-code text was generated without the use of any Generative AI tools.
+
+:::
