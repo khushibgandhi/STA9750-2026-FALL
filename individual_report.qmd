@@ -11,7 +11,7 @@ format:
     code-fold: TRUE
 ---
 ## Overview
-With significant changes to the homeless population in recent years, resource availability and support for housing insecurity has become an increasing concern. The socioeconomic issue is complex to tackle, especially in a large metropolitan area, such as New York City. Many factors contribute to homelessness in NYC including, but is not limited to geographic differences, rent burden, eviction rates, income and seasonal conditions. As reported by the Office of the New York State Comptroller, New York City has 140,000 unsheltered individuals as of March 2026, a 78% rise in the homeless population since 2019. The city alone constitutes 93% of the state’s increase in the total homeless count as of 2025.\
+Changes in the homeless population in recent years have increased concerns on adequate resource availability and support for housing insecurity. Especially in large metropolitan areas such as New York City, the socioeconomic issue is complex to tackle. Many factors contribute to homelessness in NYC including geographic differences, rent burden, eviction rates, income and seasonal conditions. The Office of the New York State Comptroller reported that New York City has 140,000 unsheltered individuals as of March 2026, a 78% rise in the homeless population since 2019. The city alone constitutes 93% of the state’s increase in the total homeless count as of 2025.\
 \
 With these economic and environmental factors constantly evolving, NYC must be well-equipped with funding, resources and programs to support the homeless population. There are of course many programs currently in place to alleviate the burdens caused by housing insecurity. NYC operates drop-in centers and safe havens, locations where those in need of shelter can stay temporarily with access to hot meals, beds, showers, and social services to stabilize the unsheltered situation. Despite these efforts, it is difficult to say whether these resources are matching demand.\
  
@@ -296,6 +296,10 @@ ggplot(complaint_yearly, aes(x = factor(year), y = n_requests, fill = complaint_
     legend.position = "right"
   )
 ```
+The chart above depicts the annual call volume of NYC 311 homeless service complaints from 2020 to October 2026. The bars in the graph above also are formatted so the volume of calls related to certain complaint types are also evident. Eventually, the homeless encampment and street condition category completely fades away where all of the calls after 2021 were for homeless person assistance.\
+\
+Between 2020 and 2024 there was an overall decline in the number of homeless related requests. 2020 had the highest request at about 41,000 calls. After 2024, the call volume increased by `r percent(((26766-11066)/11066),2)` from 11,066 calls to 26,766 calls in 2025. While the October 2026 call volume sits at a little less than the volume for 2025, it is expected that the number must have gone up since then. The actual call volume for 2026, through December, may be around the same as 2025’s or more.
+
 #### Distribution of Resolution Times
 ```{r}
 #| echo: true
@@ -360,8 +364,7 @@ ggplot(cleaned_311, aes(x = resolve_hrs)) +
     panel.grid.minor = element_blank()
   )
 ```
-To gain a preliminary understanding of the data, a distribution of response times was created. The relationship between resolve hours and total number of requests resembles an exponential distribution. This is expected, and ideal even, as the chart implies very few cases have high resolution times. However, the right skew causes the mean to be an inaccurate representation of the average resolve hours. Therefore, this analysis will use median resolution hours instead.
-
+To gain a preliminary understanding of the data, a distribution of response times was created. The relationship between resolve hours and total number of requests resembles an exponential distribution. This is expected, and ideal even, as the chart implies very few cases have high resolution times. However, the right skew causes the mean to be an inaccurate representation of the typical resolve hours. Therefore, this analysis will use median resolution hours instead.
 
 #### Demand Vs. Response Speed
 It is possible that volume could affect response speed by borough. However, the chart below implies otherwise.
@@ -420,7 +423,10 @@ ggplot(long_boro, aes(x = value, y = reorder(borough, value), fill = metric_2)) 
 
 ```
 
-Manhattan received about 101,000 requests and had a median resolution time of 2.9 hours. Brooklyn received `r percent((31011/100745),2)` of Manhattan's call volume and its median resolution time was 0.3 of an hour less. The number of requests in Queens, the Bronx and Staten Island span a range of over 19.000 requests and yet their response times are almost the same. This observation opposes the assumption that call volume affects response time.
+The median response time across all boroughs ranges from 2.1 to 2.9 hours. That difference of 48 minutes is not a notable observation on its own. However, when the median resolution time is compared against total requests, it raises some concerns. Even without data, one may assume that higher demand would cause higher response times. In the context of this chart, the resolve hours for Queens with 21,076 requests should be significantly higher than that of Staten Island with 1,929 requests. Instead, their resolve hours are almost the same with a difference of just 6 minutes. The Bronx has the same resolve hours as these two boroughs as well, with 9,267 requests.\
+\
+The clearest example of this disconnect is in the comparison of Manhattan and Brooklyn. After filtering in the previous step, Manhattan has received a total of 100,745 calls between 2020 and October 2026. Its median resolution time is 2 hours 54 minutes. Brooklyn had `r percent(((100745-31011)/100745),2)` fewer calls yet its median resolution time was only 18 minutes less. If demand is not driving high resolution times, some other factor such as distance to drop-in centers may explain this gap.
+
 
 #### Agencies Responding to Homeless Requests
 Given that the DHS is primarily responsible for supporting the homeless population, it is expected that they handle most homeless complaints in NYC. The graph below depicts what percentage of total requests the DHS responded to between 2020 and 2026.
@@ -629,12 +635,15 @@ girafe(
 )
 
 ```
-Median resolution times seem to be higher on borough borders. In Queens, zip codes 11426 and 11001, Bellerose and Floral Park respectively, have the highest resolve hours. In Brooklyn, it is zip code 11228, Dyker Heights and 10309, which is multiple neighborhoods, in Staten Island. Given these zip codes are relatively far from their nearest drop-in centers, the assumption that resolution time and distance to the nearest center are related seems plausible.\
+Manhattan has three drop-in Center locations concentrated around the Midtown area. Geographically these locations are not too distant from one another but zip codes near these locations seem to have the highest median resolution times.\
 \
-The Bronx and Manhattan tell a different story. In the Bronx, there is no central focus as to to which areas have the highest resolve hours. For Manhattan, there is also a scatter of resolve time though interestingly enough, zip codes closest to drop-in centers have the most significant median resolve hours. For example, zip code 10036, which is the Times Square area has a drop-in center nearby but still has a median resolve time of 4.78 hours at 8,749 requests.\
+The Times Square area, zip code 10036, received 8,749 requests with a median resolve time of 4.78 hours. Its bordering zip code 10019, Midtown West near Columbus Circle, received 7,268 calls at 4.38 resolve hours. This result is surprising especially because the 9th Street Drop-In center is easily accessible to both these areas. Outside the concentration of calls in the Midtown area, the resolution times for the rest of Manhattan show no obvious patterns, This is also the case in the Bronx where there is no concentration of resolution times anywhere.\
 \
-These observations raise the following questions:
-1. Does distance the nearest drop in center affect response time?
+Outside of these two boroughs it is evident that in Staten Island, Brooklyn and Queens, zip codes farther from the borough centers have higher resolution times. Bellerose and Floral Park in Queens have the highest resolve hours. In Brooklyn, it is Dyker Heights and zip code 10309 in Staten Island, which is multiple neighborhoods.\
+\
+These observations raise the following questions:\
+
+1. Does distance to the nearest drop in center affect response time?
 2. Do higher call volumes lead to higher response time?
 
 #### Response Times for NYPD Routed 311 Requests
@@ -845,6 +854,8 @@ cor_summary |>
 According to the first test, distance to the nearest drop-in center is negatively associated with median resolution time, meaning that farther locations actually have a shorter resolution time. The second test had no significant result either, concluding that there was no statistical relationship between DHS request volume and resolve hours.
 
 This is an interesting outcome, and it prompts us to question whether resource availability is the issue or its allocation. It seems that neither distance or request volume have the expected effect on resolve hours. Perhaps some other environmental factors are affecting the DHS’s ability to quickly respond to these requests and further investigation is necessary.
+
+## Limitations
 
 
 
