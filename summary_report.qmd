@@ -6,17 +6,38 @@ format:
     toc: true
     toc-location: left
     toc-title: "On this page"
-    toc-depth: 4
+    toc-depth: 3
     code-fold: TRUE
 ---
 
 
-### Overview
-> **Overarching Question**: "How has NYC's homeless population changed over the past decade, and have the city's shelter and support resources kept pace with that change across neighborhoods?"
-
-Based on the analysis provided by the current NY State Comptroller’s Office Thomas P. DiNapoli on March 26 2026, there has been an overall increase in NYC homeless population of 78% since 2019 with costs of serving them quadrupling from 2019 to 2025. This is why our answer to the overarching questions is relevant currently as there seems to be a higher need than resources which require further location specific lenses.\
+## Overview
+### Motivation and Context
+With significant changes to the homeless population in recent years, resource availability and support for housing insecurity has become an increasing concern. The socioeconomic issue is complex to tackle, especially in a large metropolitan area, such as New York City. Many factors contribute to homelessness in NYC including, but is not limited to geographic differences, rent burden, eviction rates, income and seasonal conditions.\
 \
-From our analysis we find that NYC’s homeless population has indeed changed over the past decade bringing a call to change the provided shelter and support resources to keep pace. In this report we share how we analyzed the following factors for NYC homeless populations and reached this conclusion:\
+As reported by the Office of the New York State Comptroller, New York City has 140,000 unsheltered individuals as of March 2026, a 78% rise in the homeless population since 2019. The city alone constitutes 93% of the state’s increase in the total homeless count as of 2025. This report will explore how NYC's homeless population has changed over the years and if the city's shelter and support resources kept pace with that change across neighborhoods.
+
+### Prior Work
+Prior work on this topic include government reports on population metrics and proposed policies to support homeless individuals. However, we failed to find a a study of homelessness in NYC that addressed the specific concerns we plan to analyze. Nonetheless, below are some keys ideas from reports on general homelessness in NYC and the greater New York State area. 
+
+**NYC Comptroller: Fair Share Audit**\
+November 2023
+
+- 40% of new shelter sites (67 of 166) were placed in districts that already had many shelter beds
+- Some districts host up to 100 times more shelter beds than others
+- Only 1 of the 166 reviews assessed the impact on the neighborhood
+
+**New Yorkers in Need: Homelessness in NYS**\
+January 2025
+
+- New York City constituted 93% of the state’s increase in the total  homeless count
+- New York has the lowest share of unsheltered (3.6\%) in the US
+- major contributor to New York’s high shelter rate is litigation that created enforceable rights to shelter in New York City
+
+### Overarching Question and Specific Topics
+#### How has NYC's homeless population changed over the past decade, and have the city's shelter and support resources kept pace with that change across neighborhoods?
+
+To answer this question, we identified six main areas of concern, each of which are reported on as their own question.\
 
 - Size and demographics shifts
 - Location origin and current shelter resources
@@ -25,13 +46,40 @@ From our analysis we find that NYC’s homeless population has indeed changed ov
 - Street-level resources vs demand
 - Temperature impacts on homelessness
 
-Our team researched each factor as a sub-question to add nuances to our final conclusion for the overall state of NYC homelessness and its resources. 
+### Data Sources and Evaluations
+#### NYC Department of Homeless Services (DHS) Daily Report
 
+- **What it provides**: Daily shelter census and population categories, including families with children, adult families and single adults starting from August 13, 2013
+- **Score**: 4/5
+- **Comments**:  63 missing reporting dates, two inconsistent population totals, excludes unsheltered individuals
+
+#### NYC Homeless 311
+
+- **What it provides**: Homeless-related service requests, ZIP/location information, response activity and trends starting from October
+- **Score**: 4/5
+- **Comments**: extreme right-skewed resolution hours, string timestamps, NA values due to compilations of 311 data, unclosed complaints
+
+#### Housing, Eviction Data & DHS Data
+
+- **What it provides**: Executed evictions, rent burden and shelter residents’ associated districts
+- **Score**: 4/5
+- **Comments**: only covers 2019-2023 which does not align with DHS data
+
+#### NOAA Weather Data
+
+- **What it provides**: Temperature and weather conditions that can be compared with shelter and 311 demand
+- **Score**: 5/5
+- **Comments**: some expected NA values, but reliable and easily accessible overall
+
+#### Housing, Eviction Data & DHS Data
+
+- **What it provides**: Provides labels of each neighborhood in NYC based on geographical coordinates
+- **Score**: 4/5
+- **Comments**: Matches with 99.3% records of NYC Homeless 311 but data is from 2014
+
+## Specific Questions
 ### Population Trends
-
-> **Question 1**: How has the size and makeup of the shelter population changed since 2013?
->
-> **Author**: Haley Valentin
+#### How has the size and makeup of the shelter population changed since 2013?
 
 Using historical and current data from the NYC Department of Homeless Services (DHS), our research examined how the size and composition of NYC’s shelter population have changed since 2013.\
 \
@@ -52,10 +100,7 @@ Overall, these findings demonstrate that NYC must consider not only the increasi
 **Individual Technical Report**: [The Changing Landscape of NYC Homelessness](https://haleyyvalentin.github.io/STA9750-2026-FALL/individual_report.html)
 
 ### Geographic Differences
-
-> **Question 2**: Where do homeless households come from, and where are they ultimately sheltered?
->
-> **Author**: Naim Yilmaz
+#### Where do homeless households come from, and where are they ultimately sheltered?
 
 As a team, we planned to compare each community district's share of homeless residents who came from there and who sheltered in that district while using DHS data on shelter residents. Homelessness in NYC is concentrated in a small number of neighborhoods. In addition, Six districts are in the top ten both for where homeless people come from and where they are sheltered. So, these kinds of neighborhoods lose many residents to homelessness and they also have to host many of the city’s shelters at the same time.\
 \
@@ -74,11 +119,8 @@ Overall, my findings show that where people lose their homes and where they are 
 **Individual Technical Report**: [Where Homeless Households Come From, and Where They Are Sheltered](https://yilmaznaim.github.io/STA9750-2026-FALL/individual_report.html)
 
 
-###  Hubspot Challenges
-
-> **Question 3**: Where are the different hubspots for homelessness and are there different challenges  for them?
->
-> **Author**: Saadman Rami Khan
+### Hubspot Challenges
+#### Where are the different hubspots for homelessness and are there different challenges  for them?
 
 We want to get an idea of where the problem of homelessness in NYC is concentrated to better understand if there are some commonalities across these areas and ways to better potentially assist these individuals. To achieve this, we utilized records of homeless sightings recorded via 311 requests and also included neighborhood indicators in our analysis.\
 \
@@ -99,18 +141,15 @@ Based on the table with further details of location and resolution notes across 
 **Individual Technical Report**: [An Analysis on NYC Homelessness Hotspots and their Different Challenges](https://rami812.github.io/STA9750-2026-FALL/individual_report.html)
 
 ###  Housing Pressure
-
-> **Question 4**: How are rent burden and eviction activity associated with shelter-associated individuals across NYC?
->
-> **Author**: Zhenfang Liu
+#### How are rent burden and eviction activity associated with shelter-associated individuals across NYC?
 
 We wanted to see whether boroughs where more renters struggled with housing costs also had more people in shelter with a prior address in that borough. We used 2025 Census estimates to measure the share of renter households spending at least 30% or 50% of their income on rent. We then used NYC Department of Homeless Services records from June through December 2025 to calculate an average monthly count for each borough. Since the boroughs have different population sizes, we compared those counts per 1,000 residents.\
 
-INSERT PICTURE
+![Monthly Shelter Association by Borough](summary_report_images/fig-monthly-1.png)
 
 The Bronx had the highest share of renters spending at least 30% of their income on rent (62%) and the highest average shelter count tied to prior addresses (13.9 per 1,000 residents). Across all five boroughs, both rent burden measures showed a positive relationship with the population-adjusted shelter count. The pattern varied across boroughs. For example, Staten Island had a higher share of rent-burdened households than Manhattan, while Manhattan had more shelter-associated individuals per 1,000 residents. When we excluded the Bronx, the relationship for the 30% threshold changed from positive to negative. That showed how much the overall result depended on the Bronx.
 
-INSERT PICTURE
+![Rent Burdened Boroughs](summary_report_images/fig-boroughs-1.png)
 
 We also looked at the seven months separately to see whether a few unusually high months explained the Bronx’s average. The Bronx ranked highest in all seven months, and Manhattan ranked second each month. The gap between them stayed visible throughout the period. That gave us a clear picture of where high shelter-associated counts persisted during the months we studied.
 For the group’s question about whether resources match local needs, these results point to the Bronx as a place to look more closely. A next step would be to check whether high rent burden and high shelter-associated counts are concentrated in particular community districts, then compare those areas with where housing support is available. The shelter records group people by prior address. Evaluating shelter capacity would also require knowing where people are staying and how much space is available at those facilities.
@@ -119,14 +158,9 @@ For the group’s question about whether resources match local needs, these resu
 
 
 ###  Resource Demand
-
-> **Question 5**: How well are street-level homelessness resources meeting demand across boroughs?
->
-> **Author**: Khushi Gandhi
+#### How well are street-level homelessness resources meeting demand across boroughs?
 
 
 ###  Weather/Season Change
+#### Do colder temperatures lead to increases in shelter use or 311 homeless-service requests?
 
-> **Question 6**: Do colder temperatures lead to increases in shelter use or 311 homeless-service requests?
->
-> **Author**: Raymond Jiang

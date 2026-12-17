@@ -6,7 +6,6 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="author" content="“Khushi Gandhi, Haley Valentin, Zhenfang Liu, Naim Yilmaz, Saadman Rami Khan, Raymond Jiang”">
 
 <title>NYC Homelessness &amp; Resource Utilization – STA 9750 Submission Material</title>
 <style>
@@ -102,13 +101,47 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
-  <li><a href="#population-trends" id="toc-population-trends" class="nav-link" data-scroll-target="#population-trends">Population Trends</a></li>
-  <li><a href="#geographic-differences" id="toc-geographic-differences" class="nav-link" data-scroll-target="#geographic-differences">Geographic Differences</a></li>
-  <li><a href="#hubspot-challenges" id="toc-hubspot-challenges" class="nav-link" data-scroll-target="#hubspot-challenges">Hubspot Challenges</a></li>
-  <li><a href="#housing-pressure" id="toc-housing-pressure" class="nav-link" data-scroll-target="#housing-pressure">Housing Pressure</a></li>
-  <li><a href="#resource-demand" id="toc-resource-demand" class="nav-link" data-scroll-target="#resource-demand">Resource Demand</a></li>
-  <li><a href="#weatherseason-change" id="toc-weatherseason-change" class="nav-link" data-scroll-target="#weatherseason-change">Weather/Season Change</a></li>
+  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a>
+  <ul>
+  <li><a href="#motivation-and-context" id="toc-motivation-and-context" class="nav-link" data-scroll-target="#motivation-and-context">Motivation and Context</a></li>
+  <li><a href="#prior-work" id="toc-prior-work" class="nav-link" data-scroll-target="#prior-work">Prior Work</a></li>
+  <li><a href="#overarching-question-and-specific-topics" id="toc-overarching-question-and-specific-topics" class="nav-link" data-scroll-target="#overarching-question-and-specific-topics">Overarching Question and Specific Topics</a></li>
+  <li><a href="#data-sources-and-evaluations" id="toc-data-sources-and-evaluations" class="nav-link" data-scroll-target="#data-sources-and-evaluations">Data Sources and Evaluations</a>
+  <ul class="collapse">
+  <li><a href="#nyc-department-of-homeless-services-dhs-daily-report" id="toc-nyc-department-of-homeless-services-dhs-daily-report" class="nav-link" data-scroll-target="#nyc-department-of-homeless-services-dhs-daily-report">NYC Department of Homeless Services (DHS) Daily Report</a></li>
+  <li><a href="#nyc-homeless-311" id="toc-nyc-homeless-311" class="nav-link" data-scroll-target="#nyc-homeless-311">NYC Homeless 311</a></li>
+  <li><a href="#housing-eviction-data-dhs-data" id="toc-housing-eviction-data-dhs-data" class="nav-link" data-scroll-target="#housing-eviction-data-dhs-data">Housing, Eviction Data &amp; DHS Data</a></li>
+  <li><a href="#noaa-weather-data" id="toc-noaa-weather-data" class="nav-link" data-scroll-target="#noaa-weather-data">NOAA Weather Data</a></li>
+  <li><a href="#housing-eviction-data-dhs-data-1" id="toc-housing-eviction-data-dhs-data-1" class="nav-link" data-scroll-target="#housing-eviction-data-dhs-data-1">Housing, Eviction Data &amp; DHS Data</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#specific-questions" id="toc-specific-questions" class="nav-link" data-scroll-target="#specific-questions">Specific Questions</a>
+  <ul>
+  <li><a href="#population-trends" id="toc-population-trends" class="nav-link" data-scroll-target="#population-trends">Population Trends</a>
+  <ul class="collapse">
+  <li><a href="#how-has-the-size-and-makeup-of-the-shelter-population-changed-since-2013" id="toc-how-has-the-size-and-makeup-of-the-shelter-population-changed-since-2013" class="nav-link" data-scroll-target="#how-has-the-size-and-makeup-of-the-shelter-population-changed-since-2013">How has the size and makeup of the shelter population changed since 2013?</a></li>
+  </ul></li>
+  <li><a href="#geographic-differences" id="toc-geographic-differences" class="nav-link" data-scroll-target="#geographic-differences">Geographic Differences</a>
+  <ul class="collapse">
+  <li><a href="#where-do-homeless-households-come-from-and-where-are-they-ultimately-sheltered" id="toc-where-do-homeless-households-come-from-and-where-are-they-ultimately-sheltered" class="nav-link" data-scroll-target="#where-do-homeless-households-come-from-and-where-are-they-ultimately-sheltered">Where do homeless households come from, and where are they ultimately sheltered?</a></li>
+  </ul></li>
+  <li><a href="#hubspot-challenges" id="toc-hubspot-challenges" class="nav-link" data-scroll-target="#hubspot-challenges">Hubspot Challenges</a>
+  <ul class="collapse">
+  <li><a href="#where-are-the-different-hubspots-for-homelessness-and-are-there-different-challenges-for-them" id="toc-where-are-the-different-hubspots-for-homelessness-and-are-there-different-challenges-for-them" class="nav-link" data-scroll-target="#where-are-the-different-hubspots-for-homelessness-and-are-there-different-challenges-for-them">Where are the different hubspots for homelessness and are there different challenges for them?</a></li>
+  </ul></li>
+  <li><a href="#housing-pressure" id="toc-housing-pressure" class="nav-link" data-scroll-target="#housing-pressure">Housing Pressure</a>
+  <ul class="collapse">
+  <li><a href="#how-are-rent-burden-and-eviction-activity-associated-with-shelter-associated-individuals-across-nyc" id="toc-how-are-rent-burden-and-eviction-activity-associated-with-shelter-associated-individuals-across-nyc" class="nav-link" data-scroll-target="#how-are-rent-burden-and-eviction-activity-associated-with-shelter-associated-individuals-across-nyc">How are rent burden and eviction activity associated with shelter-associated individuals across NYC?</a></li>
+  </ul></li>
+  <li><a href="#resource-demand" id="toc-resource-demand" class="nav-link" data-scroll-target="#resource-demand">Resource Demand</a>
+  <ul class="collapse">
+  <li><a href="#how-well-are-street-level-homelessness-resources-meeting-demand-across-boroughs" id="toc-how-well-are-street-level-homelessness-resources-meeting-demand-across-boroughs" class="nav-link" data-scroll-target="#how-well-are-street-level-homelessness-resources-meeting-demand-across-boroughs">How well are street-level homelessness resources meeting demand across boroughs?</a></li>
+  </ul></li>
+  <li><a href="#weatherseason-change" id="toc-weatherseason-change" class="nav-link" data-scroll-target="#weatherseason-change">Weather/Season Change</a>
+  <ul class="collapse">
+  <li><a href="#do-colder-temperatures-lead-to-increases-in-shelter-use-or-311-homeless-service-requests" id="toc-do-colder-temperatures-lead-to-increases-in-shelter-use-or-311-homeless-service-requests" class="nav-link" data-scroll-target="#do-colder-temperatures-lead-to-increases-in-shelter-use-or-311-homeless-service-requests">Do colder temperatures lead to increases in shelter use or 311 homeless-service requests?</a></li>
+  </ul></li>
+  </ul></li>
   </ul>
 </nav>
 </nav>
@@ -129,12 +162,6 @@ ul.task-list li input[type="checkbox"] {
 
 <div class="quarto-title-meta">
 
-    <div>
-    <div class="quarto-title-meta-heading">Author</div>
-    <div class="quarto-title-meta-contents">
-             <p><span style="white-space: nowrap;">“Khushi Gandhi, Haley Valentin, Zhenfang Liu, Naim Yilmaz, Saadman Rami Khan, Raymond Jiang”</span> </p>
-          </div>
-  </div>
     
   
     
@@ -145,14 +172,38 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="overview" class="level3">
-<h3 class="anchored" data-anchor-id="overview">Overview</h3>
-<blockquote class="blockquote">
-<p><strong>Overarching Question</strong>: “How has NYC’s homeless population changed over the past decade, and have the city’s shelter and support resources kept pace with that change across neighborhoods?”</p>
-</blockquote>
-<p>Based on the analysis provided by the current NY State Comptroller’s Office Thomas P. DiNapoli on March 26 2026, there has been an overall increase in NYC homeless population of 78% since 2019 with costs of serving them quadrupling from 2019 to 2025. This is why our answer to the overarching questions is relevant currently as there seems to be a higher need than resources which require further location specific lenses.<br>
+<section id="overview" class="level2">
+<h2 class="anchored" data-anchor-id="overview">Overview</h2>
+<section id="motivation-and-context" class="level3">
+<h3 class="anchored" data-anchor-id="motivation-and-context">Motivation and Context</h3>
+<p>With significant changes to the homeless population in recent years, resource availability and support for housing insecurity has become an increasing concern. The socioeconomic issue is complex to tackle, especially in a large metropolitan area, such as New York City. Many factors contribute to homelessness in NYC including, but is not limited to geographic differences, rent burden, eviction rates, income and seasonal conditions.<br>
 <br>
-From our analysis we find that NYC’s homeless population has indeed changed over the past decade bringing a call to change the provided shelter and support resources to keep pace. In this report we share how we analyzed the following factors for NYC homeless populations and reached this conclusion:<br>
+As reported by the Office of the New York State Comptroller, New York City has 140,000 unsheltered individuals as of March 2026, a 78% rise in the homeless population since 2019. The city alone constitutes 93% of the state’s increase in the total homeless count as of 2025. This report will explore how NYC’s homeless population has changed over the years and if the city’s shelter and support resources kept pace with that change across neighborhoods.</p>
+</section>
+<section id="prior-work" class="level3">
+<h3 class="anchored" data-anchor-id="prior-work">Prior Work</h3>
+<p>Prior work on this topic include government reports on population metrics and proposed policies to support homeless individuals. However, we failed to find a a study of homelessness in NYC that addressed the specific concerns we plan to analyze. Nonetheless, below are some keys ideas from reports on general homelessness in NYC and the greater New York State area.</p>
+<p><strong>NYC Comptroller: Fair Share Audit</strong><br>
+November 2023</p>
+<ul>
+<li>40% of new shelter sites (67 of 166) were placed in districts that already had many shelter beds</li>
+<li>Some districts host up to 100 times more shelter beds than others</li>
+<li>Only 1 of the 166 reviews assessed the impact on the neighborhood</li>
+</ul>
+<p><strong>New Yorkers in Need: Homelessness in NYS</strong><br>
+January 2025</p>
+<ul>
+<li>New York City constituted 93% of the state’s increase in the total homeless count</li>
+<li>New York has the lowest share of unsheltered (3.6%) in the US</li>
+<li>major contributor to New York’s high shelter rate is litigation that created enforceable rights to shelter in New York City</li>
+</ul>
+</section>
+<section id="overarching-question-and-specific-topics" class="level3">
+<h3 class="anchored" data-anchor-id="overarching-question-and-specific-topics">Overarching Question and Specific Topics</h3>
+<blockquote class="blockquote">
+<p>How has NYC’s homeless population changed over the past decade, and have the city’s shelter and support resources kept pace with that change across neighborhoods?</p>
+</blockquote>
+<p>To answer this question, we identified six main areas of concern, each of which are reported on as their own question.<br>
 </p>
 <ul>
 <li>Size and demographics shifts</li>
@@ -162,14 +213,57 @@ From our analysis we find that NYC’s homeless population has indeed changed ov
 <li>Street-level resources vs demand</li>
 <li>Temperature impacts on homelessness</li>
 </ul>
-<p>Our team researched each factor as a sub-question to add nuances to our final conclusion for the overall state of NYC homelessness and its resources.</p>
 </section>
+<section id="data-sources-and-evaluations" class="level3">
+<h3 class="anchored" data-anchor-id="data-sources-and-evaluations">Data Sources and Evaluations</h3>
+<section id="nyc-department-of-homeless-services-dhs-daily-report" class="level4">
+<h4 class="anchored" data-anchor-id="nyc-department-of-homeless-services-dhs-daily-report">NYC Department of Homeless Services (DHS) Daily Report</h4>
+<ul>
+<li><strong>What it provides</strong>: Daily shelter census and population categories, including families with children, adult families and single adults starting from August 13, 2013</li>
+<li><strong>Score</strong>: 4/5</li>
+<li><strong>Comments</strong>: 63 missing reporting dates, two inconsistent population totals, excludes unsheltered individuals</li>
+</ul>
+</section>
+<section id="nyc-homeless-311" class="level4">
+<h4 class="anchored" data-anchor-id="nyc-homeless-311">NYC Homeless 311</h4>
+<ul>
+<li><strong>What it provides</strong>: Homeless-related service requests, ZIP/location information, response activity and trends starting from October</li>
+<li><strong>Score</strong>: 4/5</li>
+<li><strong>Comments</strong>: extreme right-skewed resolution hours, string timestamps, NA values due to compilations of 311 data, unclosed complaints</li>
+</ul>
+</section>
+<section id="housing-eviction-data-dhs-data" class="level4">
+<h4 class="anchored" data-anchor-id="housing-eviction-data-dhs-data">Housing, Eviction Data &amp; DHS Data</h4>
+<ul>
+<li><strong>What it provides</strong>: Executed evictions, rent burden and shelter residents’ associated districts</li>
+<li><strong>Score</strong>: 4/5</li>
+<li><strong>Comments</strong>: only covers 2019-2023 which does not align with DHS data</li>
+</ul>
+</section>
+<section id="noaa-weather-data" class="level4">
+<h4 class="anchored" data-anchor-id="noaa-weather-data">NOAA Weather Data</h4>
+<ul>
+<li><strong>What it provides</strong>: Temperature and weather conditions that can be compared with shelter and 311 demand</li>
+<li><strong>Score</strong>: 5/5</li>
+<li><strong>Comments</strong>: some expected NA values, but reliable and easily accessible overall</li>
+</ul>
+</section>
+<section id="housing-eviction-data-dhs-data-1" class="level4">
+<h4 class="anchored" data-anchor-id="housing-eviction-data-dhs-data-1">Housing, Eviction Data &amp; DHS Data</h4>
+<ul>
+<li><strong>What it provides</strong>: Provides labels of each neighborhood in NYC based on geographical coordinates</li>
+<li><strong>Score</strong>: 4/5</li>
+<li><strong>Comments</strong>: Matches with 99.3% records of NYC Homeless 311 but data is from 2014</li>
+</ul>
+</section>
+</section>
+</section>
+<section id="specific-questions" class="level2">
+<h2 class="anchored" data-anchor-id="specific-questions">Specific Questions</h2>
 <section id="population-trends" class="level3">
 <h3 class="anchored" data-anchor-id="population-trends">Population Trends</h3>
-<blockquote class="blockquote">
-<p><strong>Question 1</strong>: How has the size and makeup of the shelter population changed since 2013?</p>
-<p><strong>Author</strong>: Haley Valentin</p>
-</blockquote>
+<section id="how-has-the-size-and-makeup-of-the-shelter-population-changed-since-2013" class="level4">
+<h4 class="anchored" data-anchor-id="how-has-the-size-and-makeup-of-the-shelter-population-changed-since-2013">How has the size and makeup of the shelter population changed since 2013?</h4>
 <p>Using historical and current data from the NYC Department of Homeless Services (DHS), our research examined how the size and composition of NYC’s shelter population have changed since 2013.<br>
 <br>
 Between 2013 and 2026, the average daily shelter population increased by approximately 65.7%, growing from 50,717 to 84,019 individuals. Although the population declined following 2018 and reached its lowest annual average in 2021, it increased sharply after 2022, reaching a peak of approximately 87,105 individuals in 2024.<br>
@@ -195,12 +289,11 @@ The composition of the shelter population also changed significantly. Single adu
 Overall, these findings demonstrate that NYC must consider not only the increasing demand for shelter services but also the changing needs of different household groups. Understanding these shifts is essential when evaluating whether the city’s shelter capacity, staffing, funding, and support services are keeping pace with its homeless population.</p>
 <p><strong>Individual Technical Report</strong>: <a href="https://haleyyvalentin.github.io/STA9750-2026-FALL/individual_report.html">The Changing Landscape of NYC Homelessness</a></p>
 </section>
+</section>
 <section id="geographic-differences" class="level3">
 <h3 class="anchored" data-anchor-id="geographic-differences">Geographic Differences</h3>
-<blockquote class="blockquote">
-<p><strong>Question 2</strong>: Where do homeless households come from, and where are they ultimately sheltered?</p>
-<p><strong>Author</strong>: Naim Yilmaz</p>
-</blockquote>
+<section id="where-do-homeless-households-come-from-and-where-are-they-ultimately-sheltered" class="level4">
+<h4 class="anchored" data-anchor-id="where-do-homeless-households-come-from-and-where-are-they-ultimately-sheltered">Where do homeless households come from, and where are they ultimately sheltered?</h4>
 <p>As a team, we planned to compare each community district’s share of homeless residents who came from there and who sheltered in that district while using DHS data on shelter residents. Homelessness in NYC is concentrated in a small number of neighborhoods. In addition, Six districts are in the top ten both for where homeless people come from and where they are sheltered. So, these kinds of neighborhoods lose many residents to homelessness and they also have to host many of the city’s shelters at the same time.<br>
 <br>
 According to my findings, of the 59 community districts, 28 are exporters, 17 are absorbers and 24 are balanced such as, Highbridge and East New York are the largest exporters. Jamaica is the largest absorber, also sheltering about 10% of the city’s shelter population. However, only 3.8% of residents came from there. Astoria and Jackson Heights absorb way more than they send.</p>
@@ -222,12 +315,11 @@ According to my findings, of the 59 community districts, 28 are exporters, 17 ar
 Overall, my findings show that where people lose their homes and where they are sheltered is not the same number usually. Some neighborhoods carry far more than their share. Therefore, the city should consider where the need comes from when deciding where to place new facilities to increase shelter capacity.</p>
 <p><strong>Individual Technical Report</strong>: <a href="https://yilmaznaim.github.io/STA9750-2026-FALL/individual_report.html">Where Homeless Households Come From, and Where They Are Sheltered</a></p>
 </section>
+</section>
 <section id="hubspot-challenges" class="level3">
 <h3 class="anchored" data-anchor-id="hubspot-challenges">Hubspot Challenges</h3>
-<blockquote class="blockquote">
-<p><strong>Question 3</strong>: Where are the different hubspots for homelessness and are there different challenges for them?</p>
-<p><strong>Author</strong>: Saadman Rami Khan</p>
-</blockquote>
+<section id="where-are-the-different-hubspots-for-homelessness-and-are-there-different-challenges-for-them" class="level4">
+<h4 class="anchored" data-anchor-id="where-are-the-different-hubspots-for-homelessness-and-are-there-different-challenges-for-them">Where are the different hubspots for homelessness and are there different challenges for them?</h4>
 <p>We want to get an idea of where the problem of homelessness in NYC is concentrated to better understand if there are some commonalities across these areas and ways to better potentially assist these individuals. To achieve this, we utilized records of homeless sightings recorded via 311 requests and also included neighborhood indicators in our analysis.<br>
 <br>
 In order to better understand potential challenges that might face hotspots let us first take a look at the common resolution of such tickets:</p>
@@ -254,12 +346,11 @@ In order to better understand potential challenges that might face hotspots let 
 </ul>
 <p><strong>Individual Technical Report</strong>: <a href="https://rami812.github.io/STA9750-2026-FALL/individual_report.html">An Analysis on NYC Homelessness Hotspots and their Different Challenges</a></p>
 </section>
+</section>
 <section id="housing-pressure" class="level3">
 <h3 class="anchored" data-anchor-id="housing-pressure">Housing Pressure</h3>
-<blockquote class="blockquote">
-<p><strong>Question 4</strong>: How are rent burden and eviction activity associated with shelter-associated individuals across NYC?</p>
-<p><strong>Author</strong>: Zhenfang Liu</p>
-</blockquote>
+<section id="how-are-rent-burden-and-eviction-activity-associated-with-shelter-associated-individuals-across-nyc" class="level4">
+<h4 class="anchored" data-anchor-id="how-are-rent-burden-and-eviction-activity-associated-with-shelter-associated-individuals-across-nyc">How are rent burden and eviction activity associated with shelter-associated individuals across NYC?</h4>
 <p>We wanted to see whether boroughs where more renters struggled with housing costs also had more people in shelter with a prior address in that borough. We used 2025 Census estimates to measure the share of renter households spending at least 30% or 50% of their income on rent. We then used NYC Department of Homeless Services records from June through December 2025 to calculate an average monthly count for each borough. Since the boroughs have different population sizes, we compared those counts per 1,000 residents.<br>
 </p>
 <p>INSERT PICTURE</p>
@@ -268,21 +359,21 @@ In order to better understand potential challenges that might face hotspots let 
 <p>We also looked at the seven months separately to see whether a few unusually high months explained the Bronx’s average. The Bronx ranked highest in all seven months, and Manhattan ranked second each month. The gap between them stayed visible throughout the period. That gave us a clear picture of where high shelter-associated counts persisted during the months we studied. For the group’s question about whether resources match local needs, these results point to the Bronx as a place to look more closely. A next step would be to check whether high rent burden and high shelter-associated counts are concentrated in particular community districts, then compare those areas with where housing support is available. The shelter records group people by prior address. Evaluating shelter capacity would also require knowing where people are staying and how much space is available at those facilities.</p>
 <p><strong>Individual Technical Report</strong>: <a href="https://liuzhenfang689-sys.github.io/STA9750-2026-FALL/individual_report.html">Rent Burden and Shelter Association in New York City</a></p>
 </section>
+</section>
 <section id="resource-demand" class="level3">
 <h3 class="anchored" data-anchor-id="resource-demand">Resource Demand</h3>
-<blockquote class="blockquote">
-<p><strong>Question 5</strong>: How well are street-level homelessness resources meeting demand across boroughs?</p>
-<p><strong>Author</strong>: Khushi Gandhi</p>
-</blockquote>
+<section id="how-well-are-street-level-homelessness-resources-meeting-demand-across-boroughs" class="level4">
+<h4 class="anchored" data-anchor-id="how-well-are-street-level-homelessness-resources-meeting-demand-across-boroughs">How well are street-level homelessness resources meeting demand across boroughs?</h4>
+</section>
 </section>
 <section id="weatherseason-change" class="level3">
 <h3 class="anchored" data-anchor-id="weatherseason-change">Weather/Season Change</h3>
-<blockquote class="blockquote">
-<p><strong>Question 6</strong>: Do colder temperatures lead to increases in shelter use or 311 homeless-service requests?</p>
-<p><strong>Author</strong>: Raymond Jiang</p>
-</blockquote>
+<section id="do-colder-temperatures-lead-to-increases-in-shelter-use-or-311-homeless-service-requests" class="level4">
+<h4 class="anchored" data-anchor-id="do-colder-temperatures-lead-to-increases-in-shelter-use-or-311-homeless-service-requests">Do colder temperatures lead to increases in shelter use or 311 homeless-service requests?</h4>
 
 
+</section>
+</section>
 </section>
 
 </main> <!-- /main -->
