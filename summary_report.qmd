@@ -8,6 +8,7 @@ author:
   - Zhenfang Liu
   - Haley Valentin
   - Naim Yilmaz
+date: "2026-12-17"
 format:
   html:
     toc: true
@@ -174,7 +175,7 @@ By observing resolution times across different boroughs and complaint types, and
 
 ![Demand vs. Response Speed by Borough](summary_report_images/demandresponse.png)
 
-Manhattan received about 101,000 requests and had a median resolution time of 2.9 hours. Brooklyn received 30% of Manhattan’s call volume and its median resolution time was 0.3 of an hour less. The number of requests in Queens, the Bronx and Staten Island span a range of over 19.000 requests and yet their response times are almost the same. This observation opposes the assumption that call volume affects response time.\
+Manhattan received about 101,000 requests and had a median resolution time of 2.9 hours. Brooklyn received 30% of Manhattan’s call volume and its median resolution time was 18 minutes less. The number of requests in Queens, the Bronx and Staten Island span a range of over 19,000 requests and yet their response times are almost the same. This observation opposes the assumption that call volume affects response time.\
 
 A distribution of median response times was charted on the map below where the white borders represent zip codes and the red squares represent the nearest drop-in center.\
 
@@ -184,26 +185,36 @@ Median resolution times seem to be higher on borough borders. In Queens, zip cod
 
 The Bronx and Manhattan tell a different story. In the Bronx, there is no central focus as to which areas have the highest resolve hours. For Manhattan, there is also a scatter of resolve time though interestingly enough, zip codes closest to drop-in centers have the most significant median resolve hours. For example, zip code 10036, which is the Times Square area has a drop-in center nearby but still has a median resolve time of 4.78 hours at 8,749 requests.\
 
-To understand whether distance to the nearest drop-in center or call request volume have any effect on the median resolution time, two correlation tests were conducted, and both with unsatisfactory results.\
+To understand whether distance to the nearest drop-in center or call request volume have any effect on the median resolution time, two correlation tests were conducted, both with unsatisfactory results.\
 
 ![Spatial and Demand Drivers of DHS Response Time](summary_report_images/Rplot.png)
 
-According to the first test, distance to the nearest drop-in center is negatively associated with median resolution time, meaning that farther locations actually have a shorter resolution time. The second test had no significant result either, concluding that there was no statistical relationship between DHS request volume and resolve hours.\
+According to the first test, distance to the nearest drop-in center is negatively associated with median resolution time, meaning that farther locations actually have a shorter resolution time. The second test had no significant result either, concluding that there was no statistically significant relationship between DHS request volume and resolve hours.\
 
-This is an interesting outcome, and it prompts us to question whether resource availability is the issue or its allocation. It seems that neither distance or request volume have the expected effect on resolve hours. Perhaps some other environmental factors are affecting the DHS’s ability to quickly respond to these requests and further investigation is necessary.\
+It seems that neither distance or request volume have the expected effect on resolve hours. This is an interesting outcome, and it prompts us to question whether resource availability is the issue or its allocation. Perhaps some other environmental factors are affecting the DHS’s ability to quickly respond to these requests and further investigation is necessary.\
 
 **Individual Technical Report**: [Street-Level Resources vs. Demand for NYC Homeless Populations](https://khushibgandhi.github.io/STA9750-2026-FALL/individual_report)
 
 ###  Weather/Season Change
 #### Do colder temperatures lead to increases in shelter use or 311 homeless-service requests?
 
-
+I examined approximately 315,000 NYC 311 homeless-service requests from 2020 to November 2026 alongside daily weather data from Central Park to understand how temperature and other weather conditions relate to service demand.\
+\
+**How Does Temperature Affect the Number of Requests?**
+Monthly data show that warmer months generally have more requests. However, this pattern also reflects seasonal differences and the overall growth in requests over time. After accounting for month, year, and day of the week, each additional 10°F of warmth was associated with approximately 10% more daily requests.\
+\
+Rain and snow showed weaker relationships. Same-day rain had little meaningful association with requests, while days reaching 90°F or higher had approximately 10% fewer requests.\
 
 ![Monthly 311 homeless-service requests compared with average monthly temperature, and the adjusted relationship between temperature and daily requests.](summary_report_images/NYC 311 homelessness vs Central Park.png)
+**What Happens When Temperatures Drop Below Freezing?**
+The relationship becomes less clear during winter. Among November–March days at or below 32°F, each additional 10°F of cold was associated with approximately 5% more requests. However, this result was not statistically significant (p = 0.471). Requests were higher in the colder temperature groups, but the estimates were less certain because fewer extreme-cold days were available.\
+\
+The pattern also differed by request type. Non-encampment requests and encampment requests showed different relationships with cold. However, non-encampment requests combine Homeless Person Assistance and Homeless Street Condition, so the results cannot be attributed to assistance requests alone.\
 
 ![Changes in 311 homeless-service requests as temperatures drop below freezing, including the differences between Homeless Person Assistance and Encampment requests.](summary_report_images/311 homeless-service calls as temperature drops.png)
+Overall, temperature is associated with changes in 311 homeless-service requests, but the relationship varies across temperature ranges. Warmer days are associated with more requests, while the apparent increase during extreme cold is suggestive rather than conclusive. Since 311 reports measure public reporting rather than actual homelessness or shelter use, future research should incorporate daily shelter census data and Code Blue dates to better understand how weather affects the need for services.\
 
-
+**Individual Technical Report**: [Weather, Seasons and Demand for NYC Homeless Services](https://rayj1981.github.io/STA9750-2026-FALL/individual_report.html)
 
 ## Integration of Findings
 Based on our analysis of historical data, we found the following changes in NYC population and its resources:\ 
@@ -224,7 +235,7 @@ The Bronx has historically had the highest share of renters spending at least 30
 Neither demand nor distance effect response times. However, some geographic locations still suffer from high request resolve hours. Resource availability is not the issue, resource allocation is.\
 \
 **Weather/Season Change**\
-note
+Weather conditions are associated with changes in homeless-service demand, with each additional 10°F of warmth linked to approximately 10% more daily 311 requests. Requests also appeared to increase during extreme cold, but the result was not statistically significant. This suggests that service demand varies with weather and should be considered when planning resource allocation.
 
 ## Conclusion
 ### Future Work
@@ -239,6 +250,7 @@ New York City's homeless population has significantly changed, increasing by 65.
 - Department of Homeless Services. (2026, December 17). *DHS Daily Report*. NYC Open Data. <https://data.cityofnewyork.us/Social-Services/DHS-Daily-Report/k46n-sa2m/about_data>
 - Department of Investigation. (2026, December 17). *Evictions*. NYC Open Data. <https://data.cityofnewyork.us/City-Government/Evictions/6z8x-wfk4/about_data>
 - Fredenburg, J. (2026, December 17). *Homeless 311*. NYC Open Data. <https://data.cityofnewyork.us/Social-Services/Homeless-311/heuw-79cz/about_data>
+- NOAA National Centers for Environmental Information. *Daily Summaries, Central Park station (USW00094728).* <https://www.ncei.noaa.gov/access/services/data/v1>
 - NYC Health. *New York City Community Health Profiles*. <https://www.nyc.gov/site/doh/data/data-publications/profiles.page>
 - Office of the New York City Comptroller Mark Levine. (2023, November 9). *Audit report on New York City’s compliance with Fair Share.* <https://comptroller.nyc.gov/reports/audit-report-on-new-york-citys-compliance-with-fair-share/>
 - Office of the New York State Comptroller. (2026, March 11). *DiNapoli report analyzes increases in NYC’s unsheltered population and spending.* <https://www.osc.ny.gov/press/releases/2026/03/dinapoli-report-analyzes-increases-nycs-unsheltered-population-and-spending>
