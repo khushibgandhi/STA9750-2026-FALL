@@ -250,7 +250,7 @@ New York City's homeless population has significantly changed, increasing by 65.
 - Department of Homeless Services. (2026, December 17). *DHS Daily Report*. NYC Open Data. <https://data.cityofnewyork.us/Social-Services/DHS-Daily-Report/k46n-sa2m/about_data>
 - Department of Investigation. (2026, December 17). *Evictions*. NYC Open Data. <https://data.cityofnewyork.us/City-Government/Evictions/6z8x-wfk4/about_data>
 - Fredenburg, J. (2026, December 17). *Homeless 311*. NYC Open Data. <https://data.cityofnewyork.us/Social-Services/Homeless-311/heuw-79cz/about_data>
-- NOAA National Centers for Environmental Information. *Daily Summaries, Central Park station (USW00094728).* <https://www.ncei.noaa.gov/access/services/data/v1>
+- NOAA National Centers for Environmental Information. *Daily Summaries, Central Park station (USW00094728).* <https://www.noaa.gov/data>
 - NYC Health. *New York City Community Health Profiles*. <https://www.nyc.gov/site/doh/data/data-publications/profiles.page>
 - Office of the New York City Comptroller Mark Levine. (2023, November 9). *Audit report on New York City’s compliance with Fair Share.* <https://comptroller.nyc.gov/reports/audit-report-on-new-york-citys-compliance-with-fair-share/>
 - Office of the New York State Comptroller. (2026, March 11). *DiNapoli report analyzes increases in NYC’s unsheltered population and spending.* <https://www.osc.ny.gov/press/releases/2026/03/dinapoli-report-analyzes-increases-nycs-unsheltered-population-and-spending>
