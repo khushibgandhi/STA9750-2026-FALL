@@ -1,6 +1,6 @@
 ---
 title: "NYC Homelessness & Resource Utilization"
-subtitle: "Summary Report"
+subtitle: "How has NYC’s homeless population changed over the past decade, and have the city’s shelter and support resources kept pace with that change across neighborhoods?"
 author:
   - Khushi Gandhi
   - Raymond Jiang
@@ -78,7 +78,7 @@ To answer this question, we identified six main areas of concern, each of which 
 - **Score**: 5/5
 - **Comments**: some expected NA values, but reliable and easily accessible overall
 
-#### Housing, Eviction Data & DHS Data
+#### New York City Neighborhood Names
 
 - **What it provides**: Provides labels of each neighborhood in NYC based on geographical coordinates
 - **Score**: 4/5
@@ -142,8 +142,10 @@ We find that for all the top 10 neighborhoods with the most homeless individuals
 Based on the table with further details of location and resolution notes across hotspots, we find that the following challenges are fasted by each:\
 
 - **Transportation Hubs**: Neighborhoods with prominent transformation routes like the Financial District, Chelsea, Midtown South and Greenwich Village have the 4 highest occurrences of homeless individual sightings within subways. The challenge in these locations is how much more it can be for homeless individuals to migrate prior to assistance coming in time via the subway line.\
-- **Midtown-resource constrained**: Midtown has the highest homeless individual sightings within the street along with the lowest referral to NYPD and highest median hours to close issues. This indicates that there is likely an outreach limitation to fulfill requests within reasonable time and enough NYPD referrals to be made compared to the number of homeless individual(s) on the streets. 
-- **Unmoving hotspots**: Civic Center and Lincoln Square are the neighborhoods with the highest rejection of assistance from homeless individual(s). More specialized services may be required for individuals in these areas to ensure they are willing to take shelter. 
+- **Midtown-resource constrained**: Midtown has the highest homeless individual sightings within the streets along with the lowest referral to NYPD and highest median hours to close issues. This indicates that there is likely an outreach limitation to fulfill requests within reasonable time and not enough NYPD referrals to be made compared to the number of homeless individual(s) on the streets.
+- **Unmoving hotspots**: Civic Center and Lincoln Square are the neighborhoods with the highest rejection of assistance from homeless individual(s). More specialized services may be required for individuals in these areas to ensure they are willing to take shelter.\
+\
+As a next step, we believe the DHS should conduct an interview with the homeless individuals in these hubspots to verify the reasons why these individuals prefer these areas. Additionally, more analysis can be done on the homeless individual(s) that refused assistance to understand if their backgrounds have any commonality for their decision and choice of neighborhood to primarily be in.
 
 **Individual Technical Report**: [An Analysis on NYC Homelessness Hotspots and their Different Challenges](https://rami812.github.io/STA9750-2026-FALL/individual_report.html)
 
@@ -180,9 +182,9 @@ A distribution of median response times was charted on the map below where the w
 
 Median resolution times seem to be higher on borough borders. In Queens, zip codes 11426 and 11001, Bellerose and Floral Park respectively, have the highest resolve hours. In Brooklyn, it is zip code 11228, Dyker Heights and 10309, which is multiple neighborhoods, in Staten Island. Given these zip codes are relatively far from their nearest drop-in centers, the assumption that resolution time and distance to the nearest center are related seems plausible.\
 
-The Bronx and Manhattan tell a different story. In the Bronx, there is no central focus as to to which areas have the highest resolve hours. For Manhattan, there is also a scatter of resolve time though interestingly enough, zip codes closest to drop-in centers have the most significant median resolve hours. For example, zip code 10036, which is the Times Square area has a drop-in center nearby but still has a median resolve time of 4.78 hours at 8,749 requests.\
+The Bronx and Manhattan tell a different story. In the Bronx, there is no central focus as to which areas have the highest resolve hours. For Manhattan, there is also a scatter of resolve time though interestingly enough, zip codes closest to drop-in centers have the most significant median resolve hours. For example, zip code 10036, which is the Times Square area has a drop-in center nearby but still has a median resolve time of 4.78 hours at 8,749 requests.\
 
-To understand whether distance to the nearest drop-in center or call request volume have any effect on the median resolution time, two correlation tests were conducted, and both of them yielded unsatisfactory results.\
+To understand whether distance to the nearest drop-in center or call request volume have any effect on the median resolution time, two correlation tests were conducted, and both with unsatisfactory results.\
 
 ![Spatial and Demand Drivers of DHS Response Time](summary_report_images/Rplot.png)
 
@@ -195,3 +197,54 @@ This is an interesting outcome, and it prompts us to question whether resource a
 ###  Weather/Season Change
 #### Do colder temperatures lead to increases in shelter use or 311 homeless-service requests?
 
+
+
+![Monthly 311 homeless-service requests compared with average monthly temperature, and the adjusted relationship between temperature and daily requests.](summary_report_images/NYC 311 homelessness vs Central Park.png)
+
+![Changes in 311 homeless-service requests as temperatures drop below freezing, including the differences between Homeless Person Assistance and Encampment requests.](summary_report_images/311 homeless-service calls as temperature drops.png)
+
+
+
+## Integration of Findings
+Based on our analysis of historical data, we found the following changes in NYC population and its resources:\ 
+
+**Population Trends**\
+Families with children continue to make-up the largest demographic of the population but there has been an increasing rise in single adults in recent years.\
+\
+**Geographic Differences**\
+Highbridge and East New York are where a majority of homeless individuals were located prior to dislocation and Jamaica is where there are more available shelter beds than filled-in ones. A majority of shelters were in the Bronx prior to the reliance on commercial hotels with beds across Queens and Midtown as shelters.\
+\
+**Hubspot Challenges**\
+Neighborhoods with prominent transformation routes like the Financial District, Chelsea, Midtown South and Greenwich Village  face the challenge of homeless individuals migrating prior to being “found” by outreach teams. Midtown has the highest homeless individual sightings and the longest time for an individual to be assisted.\
+\
+**Housing Pressure**\
+The Bronx has historically had the highest share of renters spending at least 30% of their income on rent. With the Bronx, the correlation between the shelter-associated individuals and rent burdened households was positive and without the Bronx it was negative, indicating how this relationship is more critical in the area.\
+\
+**Resource Demand**\
+Neither demand nor distance effect response times. However, some geographic locations still suffer from high request resolve hours. Resource availability is not the issue, resource allocation is.\
+\
+**Weather/Season Change**\
+note
+
+## Conclusion
+### Future Work
+Due to the current limitations of our research and changing socioeconomic factors, there are some opportunities for future work. We may consider exploring shelter capacity as NYC may need to adjust shelter capacity and support services to accommodate changing household needs. Using commute times could help evaluate distance to drop-in locations when looking at resolve hours. Outreach outcomes can also be measured to track how often teams reached the person reported and connect them with services.
+
+### Closing Thoughts
+New York City's homeless population has significantly changed, increasing by 65.7% since 2013. The city has done a somewhat okay job at keeping up. There are many external forces that impact administration’s ability to address the homeless population. The issue may not be resource availibility, rather resource allocation/distribution.
+
+## References
+
+- Department of Homeless Services. (2026, December 2). *Associated Address by Borough and Community District.* NYC Open Data. <https://data.cityofnewyork.us/Social-Services/Associated-Address-by-Borough-and-Community-Distri/ur7y-ziyb/about_data>
+- Department of Homeless Services. (2026, December 17). *DHS Daily Report*. NYC Open Data. <https://data.cityofnewyork.us/Social-Services/DHS-Daily-Report/k46n-sa2m/about_data>
+- Department of Investigation. (2026, December 17). *Evictions*. NYC Open Data. <https://data.cityofnewyork.us/City-Government/Evictions/6z8x-wfk4/about_data>
+- Fredenburg, J. (2026, December 17). *Homeless 311*. NYC Open Data. <https://data.cityofnewyork.us/Social-Services/Homeless-311/heuw-79cz/about_data>
+- NYC Health. *New York City Community Health Profiles*. <https://www.nyc.gov/site/doh/data/data-publications/profiles.page>
+- Office of the New York City Comptroller Mark Levine. (2023, November 9). *Audit report on New York City’s compliance with Fair Share.* <https://comptroller.nyc.gov/reports/audit-report-on-new-york-citys-compliance-with-fair-share/>
+- Office of the New York State Comptroller. (2026, March 11). *DiNapoli report analyzes increases in NYC’s unsheltered population and spending.* <https://www.osc.ny.gov/press/releases/2026/03/dinapoli-report-analyzes-increases-nycs-unsheltered-population-and-spending>
+
+::: {.callout-note title="AI Usage Statement" collapse="true"}
+
+No generative AI tools were used in the writing of this report. Generative AI may have been used for coding to conduct the analysis for the results presented in this report. For more information on specific AI usage, refer to the individual reports.
+
+:::
