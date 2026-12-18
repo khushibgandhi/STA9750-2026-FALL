@@ -2,6 +2,7 @@
 title: "Street-Level Resources vs. Demand for NYC Homeless Populations"
 subtitle: "How well are street-level resources meeting demand?"
 author: Khushi Gandhi
+date: "2026-12-17"
 format:
   html:
     toc: true
