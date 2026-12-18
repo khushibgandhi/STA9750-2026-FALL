@@ -200,18 +200,21 @@ It seems that neither distance or request volume have the expected effect on res
 
 I examined approximately 315,000 NYC 311 homeless-service requests from 2020 to November 2026 alongside daily weather data from Central Park to understand how temperature and other weather conditions relate to service demand.\
 \
-**How Does Temperature Affect the Number of Requests?**
+**How Does Temperature Affect the Number of Requests?**\
 Monthly data show that warmer months generally have more requests. However, this pattern also reflects seasonal differences and the overall growth in requests over time. After accounting for month, year, and day of the week, each additional 10°F of warmth was associated with approximately 10% more daily requests.\
 \
 Rain and snow showed weaker relationships. Same-day rain had little meaningful association with requests, while days reaching 90°F or higher had approximately 10% fewer requests.\
 
 ![Monthly 311 homeless-service requests compared with average monthly temperature, and the adjusted relationship between temperature and daily requests.](summary_report_images/NYC 311 homelessness vs Central Park.png)
-**What Happens When Temperatures Drop Below Freezing?**
+
+**What Happens When Temperatures Drop Below Freezing?**\
 The relationship becomes less clear during winter. Among November–March days at or below 32°F, each additional 10°F of cold was associated with approximately 5% more requests. However, this result was not statistically significant (p = 0.471). Requests were higher in the colder temperature groups, but the estimates were less certain because fewer extreme-cold days were available.\
 \
 The pattern also differed by request type. Non-encampment requests and encampment requests showed different relationships with cold. However, non-encampment requests combine Homeless Person Assistance and Homeless Street Condition, so the results cannot be attributed to assistance requests alone.\
 
 ![Changes in 311 homeless-service requests as temperatures drop below freezing, including the differences between Homeless Person Assistance and Encampment requests.](summary_report_images/311 homeless-service calls as temperature drops.png)
+
+\
 Overall, temperature is associated with changes in 311 homeless-service requests, but the relationship varies across temperature ranges. Warmer days are associated with more requests, while the apparent increase during extreme cold is suggestive rather than conclusive. Since 311 reports measure public reporting rather than actual homelessness or shelter use, future research should incorporate daily shelter census data and Code Blue dates to better understand how weather affects the need for services.\
 
 **Individual Technical Report**: [Weather, Seasons and Demand for NYC Homeless Services](https://rayj1981.github.io/STA9750-2026-FALL/individual_report.html)
